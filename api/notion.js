@@ -2,6 +2,8 @@
  * Vercel Serverless Function: /api/notion
  * -------------------------------------------------------------------------
  * 零外部套件依賴（使用 Node.js 18+ 內建 fetch 直接呼叫 Notion REST API）
+ * 支援自動偵測 Notion 資料庫欄位型別（Text / Select / Status / Number / URL / Multi-select），
+ * 匯入 CSV 後即使未手動調整欄位屬性，也能正常讀取與寫入。
  *
  * 支援的操作：
  * - GET    /api/notion            讀取整個 Notion 資料庫（自動處理分頁）
@@ -62,52 +64,81 @@ async function notionFetch(endpoint, options = {}) {
 }
 
 /**
+ * 取得目標資料庫目前的欄位結構（自動對應每個欄位的實際型別）
+ */
+async function getDatabaseSchema(databaseId) {
+  const db = await notionFetch(`/databases/${databaseId}`, { method: 'GET' });
+  return db.properties || {};
+}
+
+/**
+ * 通用欄位讀取：不論該欄位在 Notion 是 title / rich_text / select / status / url / multi_select，都能正確取值
+ */
+function readPropAsString(prop) {
+  if (!prop) return '';
+  if (prop.title) return prop.title.map((t) => t.plain_text).join('');
+  if (prop.rich_text) return prop.rich_text.map((t) => t.plain_text).join('');
+  if (prop.select) return prop.select.name || '';
+  if (prop.status) return prop.status.name || '';
+  if (prop.multi_select) return prop.multi_select.map((m) => m.name).join(', ');
+  if (typeof prop.url === 'string') return prop.url;
+  if (typeof prop.number === 'number') return String(prop.number);
+  if (Array.isArray(prop.files) && prop.files.length > 0) {
+    return prop.files[0]?.external?.url || prop.files[0]?.file?.url || '';
+  }
+  return '';
+}
+
+/**
+ * 通用數字讀取：同時相容 Notion Number 欄位與存成文字的數字
+ */
+function readPropAsNumber(prop) {
+  if (!prop) return '';
+  if (typeof prop.number === 'number') return prop.number;
+  const raw = readPropAsString(prop).replace(/[,\s]/g, '');
+  if (raw === '') return '';
+  const n = Number(raw);
+  return Number.isNaN(n) ? '' : n;
+}
+
+/**
  * 讀取 Notion 欄位值並轉成前端使用的扁平格式
  */
 function parseNotionPage(page) {
   const p = page.properties || {};
-
-  const getTitle = (prop) =>
-    prop?.title?.map((t) => t.plain_text).join('') || '';
-  const getText = (prop) =>
-    prop?.rich_text?.map((t) => t.plain_text).join('') || '';
-  const getSelect = (prop) =>
-    prop?.select?.name || prop?.status?.name || '';
-  const getMultiSelect = (prop) =>
-    (prop?.multi_select || []).map((m) => m.name).join(', ');
-  const getNumber = (prop) =>
-    typeof prop?.number === 'number' ? prop.number : '';
-  const getUrl = (prop) => prop?.url || '';
+  const qty = readPropAsNumber(p['小卡張數']);
 
   return {
     id: page.id,
-    '訂單名稱': getTitle(p['訂單名稱']),
-    '通路': getSelect(p['通路']),
-    '同批次團序': getSelect(p['同批次團序']) || '單團',
-    '活動／批次': getSelect(p['活動／批次']) || '一般特典',
-    '成員': getMultiSelect(p['成員']),
-    '小卡張數': getNumber(p['小卡張數']) === '' ? 0 : getNumber(p['小卡張數']),
-    '配置類型': getSelect(p['配置類型']) || '單卡',
-    '版本／品項明細': getText(p['版本／品項明細']),
-    '購買途徑': getSelect(p['購買途徑']),
-    '本體價格': getNumber(p['本體價格']),
-    '二補金額': getNumber(p['二補金額']),
-    '已收回金額': getNumber(p['已收回金額']),
-    '付款狀態': getSelect(p['付款狀態']) || '已付本體(待二補)',
-    '物流狀態': getSelect(p['物流狀態']) || '未出貨',
-    '小卡圖片 URL': getUrl(p['小卡圖片 URL']),
-    '圖片狀態': getSelect(p['圖片狀態']) || '未出圖',
-    '歸屬狀態': getSelect(p['歸屬狀態']) || '自留',
-    '快速連結': getUrl(p['快速連結']),
-    '備註': getText(p['備註']),
+    '訂單名稱': readPropAsString(p['訂單名稱']),
+    '通路': readPropAsString(p['通路']),
+    '同批次團序': readPropAsString(p['同批次團序']) || '單團',
+    '活動／批次': readPropAsString(p['活動／批次']) || '一般特典',
+    '成員': readPropAsString(p['成員']),
+    '小卡張數': qty === '' ? 0 : qty,
+    '配置類型': readPropAsString(p['配置類型']) || '單卡',
+    '版本／品項明細': readPropAsString(p['版本／品項明細']),
+    '購買途徑': readPropAsString(p['購買途徑']),
+    '本體價格': readPropAsNumber(p['本體價格']),
+    '二補金額': readPropAsNumber(p['二補金額']),
+    '已收回金額': readPropAsNumber(p['已收回金額']),
+    '付款狀態': readPropAsString(p['付款狀態']) || '已付本體(待二補)',
+    '物流狀態': readPropAsString(p['物流狀態']) || '未出貨',
+    '小卡圖片 URL': readPropAsString(p['小卡圖片 URL']),
+    '圖片狀態': readPropAsString(p['圖片狀態']) || '未出圖',
+    '歸屬狀態': readPropAsString(p['歸屬狀態']) || '自留',
+    '快速連結': readPropAsString(p['快速連結']),
+    '備註': readPropAsString(p['備註']),
   };
 }
 
 /**
- * 將前端送來的表單資料轉成 Notion API properties 格式
+ * 依據 Notion 資料庫的實際欄位型別，動態組裝 properties 寫入物件
  */
-function buildNotionProperties(payload) {
+function buildNotionProperties(payload, schemaProperties = {}) {
   const props = {};
+  const urlFields = new Set(['小卡圖片 URL', '快速連結']);
+  const numberFields = new Set(['小卡張數', '本體價格', '二補金額', '已收回金額']);
 
   const toNumberOrNull = (val) => {
     if (val === '' || val === null || val === undefined) return null;
@@ -115,61 +146,62 @@ function buildNotionProperties(payload) {
     return Number.isNaN(n) ? null : n;
   };
 
-  const toSelectOrNull = (val) => {
-    const clean = String(val || '').trim();
-    return clean ? { select: { name: clean } } : { select: null };
-  };
-
-  const toUrlOrNull = (val) => {
+  const sanitizeUrl = (val) => {
     let clean = String(val || '').trim();
-    // 過濾掉未上傳至圖床的 Base64 字串，避免超過 Notion URL 長度上限
-    if (!clean || clean.startsWith('data:image')) return { url: null };
-    // 若使用者忘記加 http(s)://，自動補上 https:// 以符合 Notion URL 驗證
+    // 過濾掉未上傳至圖床的 Base64 字串，避免超過 Notion 字數上限
+    if (!clean || clean.startsWith('data:image')) return '';
     if (!/^https?:\/\//i.test(clean)) {
       clean = `https://${clean}`;
     }
-    return { url: clean };
+    return clean;
   };
 
-  if ('訂單名稱' in payload) {
-    props['訂單名稱'] = {
-      title: [{ text: { content: String(payload['訂單名稱'] || '').trim() } }],
-    };
-  }
-  if ('通路' in payload) props['通路'] = toSelectOrNull(payload['通路']);
-  if ('同批次團序' in payload) props['同批次團序'] = toSelectOrNull(payload['同批次團序']);
-  if ('活動／批次' in payload) props['活動／批次'] = toSelectOrNull(payload['活動／批次']);
+  for (const [fieldName, rawVal] of Object.entries(payload)) {
+    if (fieldName === 'id') continue;
+    const schema = schemaProperties[fieldName];
+    // 若資料庫中尚未建立該欄位，直接略過以避免報錯
+    if (!schema || !schema.type) continue;
 
-  if ('成員' in payload) {
-    const members = String(payload['成員'] || '')
-      .split(/[,，]/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((name) => ({ name }));
-    props['成員'] = { multi_select: members };
-  }
+    const fieldType = schema.type;
+    const isUrlField = urlFields.has(fieldName);
+    const isNumberField = numberFields.has(fieldName);
 
-  if ('小卡張數' in payload) props['小卡張數'] = { number: toNumberOrNull(payload['小卡張數']) ?? 0 };
-  if ('配置類型' in payload) props['配置類型'] = toSelectOrNull(payload['配置類型']);
-  if ('版本／品項明細' in payload) {
-    props['版本／品項明細'] = {
-      rich_text: [{ text: { content: String(payload['版本／品項明細'] || '') } }],
-    };
-  }
-  if ('購買途徑' in payload) props['購買途徑'] = toSelectOrNull(payload['購買途徑']);
-  if ('本體價格' in payload) props['本體價格'] = { number: toNumberOrNull(payload['本體價格']) };
-  if ('二補金額' in payload) props['二補金額'] = { number: toNumberOrNull(payload['二補金額']) };
-  if ('已收回金額' in payload) props['已收回金額'] = { number: toNumberOrNull(payload['已收回金額']) };
-  if ('付款狀態' in payload) props['付款狀態'] = toSelectOrNull(payload['付款狀態']);
-  if ('物流狀態' in payload) props['物流狀態'] = toSelectOrNull(payload['物流狀態']);
-  if ('小卡圖片 URL' in payload) props['小卡圖片 URL'] = toUrlOrNull(payload['小卡圖片 URL']);
-  if ('圖片狀態' in payload) props['圖片狀態'] = toSelectOrNull(payload['圖片狀態']);
-  if ('歸屬狀態' in payload) props['歸屬狀態'] = toSelectOrNull(payload['歸屬狀態']);
-  if ('快速連結' in payload) props['快速連結'] = toUrlOrNull(payload['快速連結']);
-  if ('備註' in payload) {
-    props['備註'] = {
-      rich_text: [{ text: { content: String(payload['備註'] || '') } }],
-    };
+    if (fieldType === 'title') {
+      const content = String(rawVal ?? '').trim();
+      props[fieldName] = { title: content ? [{ text: { content } }] : [] };
+    } else if (fieldType === 'rich_text') {
+      let content = '';
+      if (isUrlField) {
+        content = sanitizeUrl(rawVal);
+      } else if (isNumberField) {
+        const n = toNumberOrNull(rawVal);
+        content = n === null ? '' : String(n);
+      } else {
+        content = String(rawVal ?? '').trim();
+      }
+      props[fieldName] = { rich_text: content ? [{ text: { content } }] : [] };
+    } else if (fieldType === 'select') {
+      const clean = String(rawVal ?? '').trim();
+      props[fieldName] = clean ? { select: { name: clean } } : { select: null };
+    } else if (fieldType === 'status') {
+      const clean = String(rawVal ?? '').trim();
+      if (clean) {
+        props[fieldName] = { status: { name: clean } };
+      }
+    } else if (fieldType === 'multi_select') {
+      const items = String(rawVal ?? '')
+        .split(/[,，]/)
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((name) => ({ name }));
+      props[fieldName] = { multi_select: items };
+    } else if (fieldType === 'number') {
+      const n = toNumberOrNull(rawVal);
+      props[fieldName] = { number: fieldName === '小卡張數' ? (n ?? 0) : n };
+    } else if (fieldType === 'url') {
+      const cleanUrl = sanitizeUrl(rawVal);
+      props[fieldName] = { url: cleanUrl || null };
+    }
   }
 
   return props;
@@ -226,35 +258,40 @@ export default async function handler(req, res) {
       return res.status(200).json({ records });
     }
 
-    // 2. 新增單筆紀錄（若有同卡面圖片同步需求，可順便更新其他團）
+    // 2. 新增單筆紀錄（自動偵測資料庫欄位型別，並支援同卡面圖片同步）
     if (req.method === 'POST') {
       const { record, syncSiblingIds = [] } = body;
       if (!record || !record['訂單名稱']) {
         return res.status(400).json({ error: '缺少必要欄位：訂單名稱' });
       }
 
+      const schemaProperties = await getDatabaseSchema(databaseId);
       const created = await notionFetch('/pages', {
         method: 'POST',
         body: JSON.stringify({
           parent: { database_id: databaseId },
-          properties: buildNotionProperties(record),
+          properties: buildNotionProperties(record, schemaProperties),
         }),
       });
 
-      // 同步更新同卡面其他跟團的圖片與圖片狀態
       if (Array.isArray(syncSiblingIds) && syncSiblingIds.length > 0) {
-        const imgProps = buildNotionProperties({
-          '小卡圖片 URL': record['小卡圖片 URL'] || '',
-          '圖片狀態': record['圖片狀態'] || '未出圖',
-        });
-        await Promise.all(
-          syncSiblingIds.map((pid) =>
-            notionFetch(`/pages/${pid}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ properties: imgProps }),
-            })
-          )
+        const imgProps = buildNotionProperties(
+          {
+            '小卡圖片 URL': record['小卡圖片 URL'] || '',
+            '圖片狀態': record['圖片狀態'] || '未出圖',
+          },
+          schemaProperties
         );
+        if (Object.keys(imgProps).length > 0) {
+          await Promise.all(
+            syncSiblingIds.map((pid) =>
+              notionFetch(`/pages/${pid}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ properties: imgProps }),
+              })
+            )
+          );
+        }
       }
 
       return res.status(201).json({ record: parseNotionPage(created) });
@@ -262,13 +299,15 @@ export default async function handler(req, res) {
 
     // 3. 更新紀錄（支援「單筆編輯＋同卡面圖同步」與「團主對帳批次更新」）
     if (req.method === 'PATCH') {
+      const schemaProperties = await getDatabaseSchema(databaseId);
+
       // 模式 A：批次更新物流／付款狀態
       if (Array.isArray(body.batchIds) && body.batchIds.length > 0) {
         const patchFields = {};
         if (body.shippingStatus) patchFields['物流狀態'] = body.shippingStatus;
         if (body.paymentStatus) patchFields['付款狀態'] = body.paymentStatus;
 
-        const properties = buildNotionProperties(patchFields);
+        const properties = buildNotionProperties(patchFields, schemaProperties);
         const updatedPages = await Promise.all(
           body.batchIds.map((pid) =>
             notionFetch(`/pages/${pid}`, {
@@ -291,24 +330,31 @@ export default async function handler(req, res) {
 
       const updated = await notionFetch(`/pages/${id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ properties: buildNotionProperties(record) }),
+        body: JSON.stringify({
+          properties: buildNotionProperties(record, schemaProperties),
+        }),
       });
 
       if (Array.isArray(syncSiblingIds) && syncSiblingIds.length > 0) {
-        const imgProps = buildNotionProperties({
-          '小卡圖片 URL': record['小卡圖片 URL'] || '',
-          '圖片狀態': record['圖片狀態'] || '未出圖',
-        });
-        await Promise.all(
-          syncSiblingIds
-            .filter((pid) => pid !== id)
-            .map((pid) =>
-              notionFetch(`/pages/${pid}`, {
-                method: 'PATCH',
-                body: JSON.stringify({ properties: imgProps }),
-              })
-            )
+        const imgProps = buildNotionProperties(
+          {
+            '小卡圖片 URL': record['小卡圖片 URL'] || '',
+            '圖片狀態': record['圖片狀態'] || '未出圖',
+          },
+          schemaProperties
         );
+        if (Object.keys(imgProps).length > 0) {
+          await Promise.all(
+            syncSiblingIds
+              .filter((pid) => pid !== id)
+              .map((pid) =>
+                notionFetch(`/pages/${pid}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ properties: imgProps }),
+                })
+              )
+          );
+        }
       }
 
       return res.status(200).json({ record: parseNotionPage(updated) });
