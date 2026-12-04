@@ -738,6 +738,17 @@
     let draftImageStatus = '未出圖';
     let draftSelectedMembers = ['SEEONE'];
     let toastTimer = null;
+    const cropState = {
+      img: null,
+      trimmedCanvas: null,
+      source: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+    };
 
     const DEFAULT_CHANNELS = ['MS', 'JU', 'AM', 'MP', 'WM', 'MNET', 'MA', 'KKT', 'MUS', 'NEMOZ', 'OY', '京東', '打歌卡', '應援'];
     const DEFAULT_BATCHES = ['專輯卡', '打歌卡', '一般特典', '幸運卡', '簽售', '1.0簽售', '2.0簽售', 'A版', 'B版', '中文卡背', '1.0', '2.0'];
@@ -881,11 +892,34 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
+    function generateUniqueLocalId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `local-${crypto.randomUUID()}`;
+      }
+      return `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function ensureUniqueRecordIds(list) {
+      const seen = new Set();
+      return list.map((item) => {
+        let id = String(item.id || '').trim();
+        if (!id || id === 'undefined' || id === 'null' || seen.has(id)) {
+          id = generateUniqueLocalId();
+        }
+        seen.add(id);
+        return { ...item, id };
+      });
+    }
+
     function normalizeRecord(raw, idx = 0) {
       const rawShip = String(raw['物流狀態'] || '待出貨(韓/陸)').trim();
       const mappedShip = LEGACY_SHIPPING_MAP[rawShip] || rawShip;
+      const rawId = raw && raw.id !== undefined && raw.id !== null ? String(raw.id).trim() : '';
+      const safeId = rawId && rawId !== 'undefined' && rawId !== 'null'
+        ? rawId
+        : generateUniqueLocalId();
       return {
-        id: String(raw.id ?? `local-${idx + 1}`),
+        id: safeId,
         '訂單名稱': String(raw['訂單名稱'] || '').trim(),
         '通路': String(raw['通路'] || '').trim(),
         '同批次團序': String(raw['同批次團序'] || '單團').trim(),
@@ -918,13 +952,13 @@
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(normalizeRecord);
+            return ensureUniqueRecordIds(parsed.map(normalizeRecord));
           }
         }
       } catch (e) {
         console.warn('讀取本機快取失敗', e);
       }
-      return INITIAL_DATA.map(normalizeRecord);
+      return ensureUniqueRecordIds(INITIAL_DATA.map(normalizeRecord));
     }
 
     function saveLocalRecords() {
@@ -1033,7 +1067,7 @@
         if (!Array.isArray(data.records)) {
           throw new Error('回傳格式不正確');
         }
-        records = data.records.map(normalizeRecord);
+        records = ensureUniqueRecordIds(data.records.map(normalizeRecord));
         saveLocalRecords();
         isNotionConnected = true;
         updateSyncStatusUI('connected', 'Notion 已同步');
@@ -1611,7 +1645,7 @@
           : '編輯跟團明細或上傳小卡圖片';
 
       const tabsHtml = siblingGroups.map((g) => {
-        const isActive = g.id === activeOrderId;
+        const isActive = activeOrderId !== null && g.id === activeOrderId;
         const label = `${g['同批次團序'] || '單團'} · ${g['購買途徑'] || '待補團主'}`;
         return `
           <button type="button" data-tab-id="${escapeHtml(g.id)}" class="group-tab-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
@@ -1622,11 +1656,15 @@
         `;
       }).join('');
 
-      const addSameBtn = activeCardName
+      const newDraftPill = activeCardName && activeOrderId === null
+        ? `<span class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-accent text-white shadow-apple-sm">新團（未儲存）</span>`
+        : '';
+
+      const addSameBtn = activeCardName && activeOrderId !== null
         ? `<button id="btnAddSiblingGroup" type="button" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium bg-blue-tint text-blue-ink hover:opacity-85">＋ 新增同卡面跟團</button>`
         : '';
 
-      tabsBar.innerHTML = tabsHtml + addSameBtn;
+      tabsBar.innerHTML = tabsHtml + newDraftPill + addSameBtn;
 
       tabsBar.querySelectorAll('.group-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1833,12 +1871,12 @@
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || '新增失敗');
-            savedRecord = normalizeRecord(data.record);
+            savedRecord = normalizeRecord(data.record || payload);
           }
         } else {
           savedRecord = normalizeRecord({
             ...payload,
-            id: activeOrderId || `local-${Date.now()}`,
+            id: activeOrderId || generateUniqueLocalId(),
           });
         }
 
@@ -1846,6 +1884,9 @@
           const idx = records.findIndex((r) => r.id === activeOrderId);
           if (idx !== -1) records[idx] = savedRecord;
         } else {
+          if (records.some((r) => r.id === savedRecord.id)) {
+            savedRecord.id = generateUniqueLocalId();
+          }
           records.push(savedRecord);
           activeOrderId = savedRecord.id;
         }
