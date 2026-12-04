@@ -671,24 +671,32 @@
 
   <!-- PNG Preview Modal -->
   <div id="pngModal" class="hidden fixed inset-0 z-50 bg-ink-primary/35 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface rounded-2xl border border-hairline shadow-quiet-lg max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+    <div class="bg-surface rounded-3xl border border-hairline shadow-apple-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 class="text-sm font-bold text-ink-primary">收卡／換卡圖鑑長圖預覽</h3>
-          <p class="text-[11px] text-ink-secondary mt-0.5">未購入的卡面已自動套用灰階與「求收」標籤</p>
+          <h3 class="text-sm font-semibold text-ink-primary">圖鑑長圖預覽</h3>
+          <p class="text-[11px] text-ink-secondary mt-0.5">每排 8 張自動補滿區塊，可切換語言後下載</p>
         </div>
-        <button id="btnClosePngModal" type="button" class="btn-tactile w-8 h-8 rounded-lg bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
+        <div class="flex items-center gap-2">
+          <!-- Export Language Switcher -->
+          <div id="pngLangSwitcher" class="inline-flex p-0.5 rounded-xl bg-soft-gray border border-hairline">
+            <button type="button" data-lang="zh-TW" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all bg-surface text-ink-primary shadow-apple-sm">繁體中文</button>
+            <button type="button" data-lang="zh-CN" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">简体中文</button>
+            <button type="button" data-lang="en" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">English</button>
+            <button type="button" data-lang="ko" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">한국어</button>
+          </div>
+          <button id="btnClosePngModal" type="button" class="w-8 h-8 rounded-full bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
+        </div>
       </div>
       <div class="flex-1 overflow-auto p-4 bg-canvas flex justify-center">
-        <img id="pngPreviewImg" src="" alt="圖鑑長圖預覽" class="max-w-full h-auto rounded-xl border border-hairline" />
+        <img id="pngPreviewImg" src="" alt="圖鑑長圖預覽" class="max-w-full h-auto rounded-2xl shadow-apple-md border border-hairline" />
       </div>
-      <div class="px-6 py-3.5 border-t border-hairline flex justify-end gap-2">
-        <button id="btnClosePngModal2" type="button" class="btn-tactile px-4 py-2 rounded-lg bg-soft-gray text-xs font-medium text-ink-primary">關閉</button>
-        <a id="btnDownloadPng" download="特典小卡圖鑑.png" class="btn-tactile px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold">下載 PNG 圖鑑</a>
+      <div class="px-5 py-3.5 border-t border-hairline flex justify-end gap-2">
+        <button id="btnClosePngModal2" type="button" class="px-4 py-2 rounded-xl bg-soft-gray text-xs font-medium text-ink-primary">關閉</button>
+        <a id="btnDownloadPng" download="特典小卡圖鑑.png" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold">下載 PNG 圖鑑</a>
       </div>
     </div>
   </div>
-
   <!-- 55:85 Photocard Auto-Crop Modal -->
   <div id="cropModal" class="hidden fixed inset-0 z-[55] bg-ink-primary/40 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-surface rounded-2xl border border-hairline shadow-quiet-lg max-w-md w-full overflow-hidden flex flex-col">
