@@ -81,6 +81,7 @@ function readPropAsString(prop) {
   if (prop.select) return prop.select.name || '';
   if (prop.status) return prop.status.name || '';
   if (prop.multi_select) return prop.multi_select.map((m) => m.name).join(', ');
+  if (prop.date) return prop.date.start || '';
   if (typeof prop.url === 'string') return prop.url;
   if (typeof prop.number === 'number') return String(prop.number);
   if (Array.isArray(prop.files) && prop.files.length > 0) {
@@ -114,13 +115,16 @@ function parseNotionPage(page) {
     '通路': readPropAsString(p['通路']),
     '同批次團序': readPropAsString(p['同批次團序']) || '單團',
     '活動／批次': readPropAsString(p['活動／批次']) || '一般特典',
+    '發售時間': readPropAsString(p['發售時間']),
     '成員': readPropAsString(p['成員']),
     '小卡張數': qty === '' ? 0 : qty,
     '配置類型': readPropAsString(p['配置類型']) || '單卡',
     '版本／品項明細': readPropAsString(p['版本／品項明細']),
     '購買途徑': readPropAsString(p['購買途徑']),
     '本體價格': readPropAsNumber(p['本體價格']),
+    '本體價格(CNY)': readPropAsNumber(p['本體價格(CNY)']),
     '二補金額': readPropAsNumber(p['二補金額']),
+    '二補金額(CNY)': readPropAsNumber(p['二補金額(CNY)']),
     '已收回金額': readPropAsNumber(p['已收回金額']),
     '付款狀態': readPropAsString(p['付款狀態']) || '已付本體(待二補)',
     '物流狀態': readPropAsString(p['物流狀態']) || '未出貨',
@@ -138,7 +142,7 @@ function parseNotionPage(page) {
 function buildNotionProperties(payload, schemaProperties = {}) {
   const props = {};
   const urlFields = new Set(['小卡圖片 URL', '快速連結']);
-  const numberFields = new Set(['小卡張數', '本體價格', '二補金額', '已收回金額']);
+  const numberFields = new Set(['小卡張數', '本體價格', '本體價格(CNY)', '二補金額', '二補金額(CNY)', '已收回金額']);
 
   const toNumberOrNull = (val) => {
     if (val === '' || val === null || val === undefined) return null;
@@ -198,6 +202,9 @@ function buildNotionProperties(payload, schemaProperties = {}) {
     } else if (fieldType === 'number') {
       const n = toNumberOrNull(rawVal);
       props[fieldName] = { number: fieldName === '小卡張數' ? (n ?? 0) : n };
+    } else if (fieldType === 'date') {
+      const cleanDate = String(rawVal ?? '').trim();
+      props[fieldName] = cleanDate ? { date: { start: cleanDate } } : { date: null };
     } else if (fieldType === 'url') {
       const cleanUrl = sanitizeUrl(rawVal);
       props[fieldName] = { url: cleanUrl || null };
@@ -275,19 +282,20 @@ export default async function handler(req, res) {
       });
 
       if (Array.isArray(syncSiblingIds) && syncSiblingIds.length > 0) {
-        const imgProps = buildNotionProperties(
+        const sharedProps = buildNotionProperties(
           {
             '小卡圖片 URL': record['小卡圖片 URL'] || '',
             '圖片狀態': record['圖片狀態'] || '未出圖',
+            '發售時間': record['發售時間'] || '',
           },
           schemaProperties
         );
-        if (Object.keys(imgProps).length > 0) {
+        if (Object.keys(sharedProps).length > 0) {
           await Promise.all(
             syncSiblingIds.map((pid) =>
               notionFetch(`/pages/${pid}`, {
                 method: 'PATCH',
-                body: JSON.stringify({ properties: imgProps }),
+                body: JSON.stringify({ properties: sharedProps }),
               })
             )
           );
@@ -336,21 +344,22 @@ export default async function handler(req, res) {
       });
 
       if (Array.isArray(syncSiblingIds) && syncSiblingIds.length > 0) {
-        const imgProps = buildNotionProperties(
+        const sharedProps = buildNotionProperties(
           {
             '小卡圖片 URL': record['小卡圖片 URL'] || '',
             '圖片狀態': record['圖片狀態'] || '未出圖',
+            '發售時間': record['發售時間'] || '',
           },
           schemaProperties
         );
-        if (Object.keys(imgProps).length > 0) {
+        if (Object.keys(sharedProps).length > 0) {
           await Promise.all(
             syncSiblingIds
               .filter((pid) => pid !== id)
               .map((pid) =>
                 notionFetch(`/pages/${pid}`, {
                   method: 'PATCH',
-                  body: JSON.stringify({ properties: imgProps }),
+                  body: JSON.stringify({ properties: sharedProps }),
                 })
               )
           );
