@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>特典小卡圖鑑 · Photocard Binder</title>
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="dns-prefetch" href="https://res.cloudinary.com" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -109,7 +111,7 @@
           <button id="btnCloudSettings" type="button" class="p-2 rounded-full bg-surface border border-hairline hover:border-accent text-ink-secondary hover:text-ink-primary shadow-apple-sm transition-all" title="圖床設定 (Cloudinary)">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
             </svg>
           </button>
           <!-- Cloudinary Popover -->
@@ -250,11 +252,27 @@
 
     <!-- Search & Quick Filter Bar -->
     <section class="flex flex-wrap items-center justify-between gap-3">
-      <div class="relative flex-1 min-w-[220px] max-w-md">
-        <svg class="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
-        </svg>
-        <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主、成員或備註..." class="w-full pl-10 pr-4 py-2 rounded-2xl bg-surface border border-hairline text-xs sm:text-sm text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none focus:border-accent shadow-apple-sm" />
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+        <div class="relative flex-1 min-w-[200px] max-w-sm">
+          <svg class="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主、成員或備註..." class="w-full pl-10 pr-4 py-2 rounded-2xl bg-surface border border-hairline text-xs sm:text-sm text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none focus:border-accent shadow-apple-sm" />
+        </div>
+
+        <!-- Channel Filter -->
+        <select id="filterChannel" class="px-3 py-2 rounded-2xl bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm cursor-pointer">
+          <option value="">所有通路</option>
+        </select>
+
+        <!-- Event / Batch Filter -->
+        <select id="filterEvent" class="px-3 py-2 rounded-2xl bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm cursor-pointer">
+          <option value="">所有活動</option>
+        </select>
+
+        <button id="btnResetFilters" type="button" class="hidden px-3 py-2 rounded-2xl bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary transition-colors">
+          清除篩選
+        </button>
       </div>
 
       <div class="flex items-center gap-2">
@@ -371,7 +389,21 @@
           </div>
           <div>
             <label class="block text-[11px] text-ink-secondary mb-1">活動／批次</label>
-            <input id="fBatch" type="text" placeholder="例如：一般特典、1.0簽售" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+            <input id="fBatch" list="batchSuggestions" type="text" placeholder="例如：一般特典、1.0簽售" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+            <datalist id="batchSuggestions">
+              <option value="專輯卡"></option>
+              <option value="打歌卡"></option>
+              <option value="一般特典"></option>
+              <option value="幸運卡"></option>
+              <option value="簽售"></option>
+              <option value="1.0簽售"></option>
+              <option value="2.0簽售"></option>
+              <option value="中文卡背"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-[11px] text-ink-secondary mb-1">發售時間（同卡面共用）</label>
+            <input id="fReleaseDate" type="date" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
           </div>
           <div>
             <label class="block text-[11px] text-ink-secondary mb-1">同批次團序</label>
@@ -436,16 +468,16 @@
             <input id="fPrice" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
           </div>
           <div>
-            <label class="block text-[11px] text-ink-secondary mb-1">輸入人民幣自動換算</label>
-            <input id="fPriceCny" type="number" step="0.01" min="0" placeholder="¥ CNY" class="w-full px-3 py-2 rounded-xl bg-blue-tint/40 border border-hairline text-xs text-blue-ink placeholder:text-blue-ink/50 focus:outline-none focus:border-accent" />
+            <label class="block text-[11px] text-ink-secondary mb-1">本體原價 (CNY · 會永久記錄)</label>
+            <input id="fPriceCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-xl bg-blue-tint/40 border border-hairline text-xs text-blue-ink placeholder:text-blue-ink/50 focus:outline-none focus:border-accent" />
           </div>
           <div>
             <label class="block text-[11px] text-ink-secondary mb-1">二補金額 (TWD)</label>
             <input id="fSecondPay" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-xl bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
           </div>
           <div>
-            <label class="block text-[11px] text-ink-secondary mb-1">輸入人民幣自動換算</label>
-            <input id="fSecondPayCny" type="number" step="0.01" min="0" placeholder="¥ CNY" class="w-full px-3 py-2 rounded-xl bg-blue-tint/40 border border-hairline text-xs text-blue-ink placeholder:text-blue-ink/50 focus:outline-none focus:border-accent" />
+            <label class="block text-[11px] text-ink-secondary mb-1">二補原價 (CNY · 會永久記錄)</label>
+            <input id="fSecondPayCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-xl bg-blue-tint/40 border border-hairline text-xs text-blue-ink placeholder:text-blue-ink/50 focus:outline-none focus:border-accent" />
           </div>
           <div class="col-span-2">
             <label class="block text-[11px] text-ink-secondary mb-1">已收回金額 (TWD · 幫買分擔／出物款項，將從淨花費扣除)</label>
@@ -535,16 +567,71 @@
     </div>
   </div>
 
+  <!-- 55:85 Photocard Auto-Crop Modal -->
+  <div id="cropModal" class="hidden fixed inset-0 z-[55] bg-ink-primary/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface rounded-3xl border border-hairline shadow-apple-lg max-w-md w-full overflow-hidden flex flex-col">
+      <div class="px-5 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-ink-primary">小卡自動裁切（55:85 標準比例）</h3>
+          <p class="text-[11px] text-ink-secondary mt-0.5">拖曳圖片調整位置，或點擊自動去白／黑邊</p>
+        </div>
+        <button id="btnCloseCropModal" type="button" class="w-8 h-8 rounded-full bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
+      </div>
+
+      <div class="p-5 bg-canvas flex flex-col items-center gap-4">
+        <div class="relative rounded-2xl overflow-hidden border-2 border-accent shadow-apple-md bg-soft-gray select-none touch-none cursor-grab active:cursor-grabbing" style="width: 242px; height: 374px;">
+          <canvas id="cropCanvas" width="550" height="850" class="w-full h-full block"></canvas>
+          <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-25">
+            <div class="border-r border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-b border-white"></div>
+            <div class="border-r border-white"></div>
+            <div class="border-r border-white"></div>
+            <div></div>
+          </div>
+        </div>
+
+        <div class="w-full space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] text-ink-secondary shrink-0">縮放</span>
+            <input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-[#7BA7C7]" />
+            <span id="cropZoomVal" class="text-[11px] font-medium text-blue-ink w-10 text-right">1.0x</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <button id="btnCropAutoTrim" type="button" class="px-3 py-1.5 rounded-xl bg-warm-tint/80 hover:bg-warm-tint text-warm-ink text-[11px] font-medium transition-colors">
+              自動去白／黑邊
+            </button>
+            <button id="btnCropReset" type="button" class="px-3 py-1.5 rounded-xl bg-soft-gray hover:bg-hairline text-ink-secondary text-[11px] font-medium transition-colors">
+              重設居中
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-hairline flex items-center justify-between gap-2">
+        <button id="btnCropSkip" type="button" class="px-3 py-2 rounded-xl bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary">
+          不裁切直接上傳
+        </button>
+        <button id="btnCropConfirm" type="button" class="px-5 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-apple-sm">
+          確認裁切並上傳
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-2xl bg-ink-primary/90 text-white text-xs font-medium shadow-apple-md"></div>
 
   <script>
     // =========================================================================
-    // 0. Deployment Config (部署前可填入你的 Cloudinary Cloud Name，或透過右上角齒輪設定)
+    // 0. Deployment Config
     // =========================================================================
     const APP_CONFIG = {
       API_ENDPOINT: '/api/notion',
-      CLOUDINARY_CLOUD_NAME: '',
+      CLOUDINARY_CLOUD_NAME: 'ahoeiry6',
       CLOUDINARY_UPLOAD_PRESET: 'bndzr0kv',
     };
     const CLOUD_STORAGE_KEY = 'photocard_cloudinary_cfg_v1';
@@ -552,42 +639,42 @@
     const RATE_STORAGE_KEY = 'photocard_cny_rate_v2';
 
     // =========================================================================
-    // 1. Preloaded Initial Data (33 records, clean titles)
+    // 1. Preloaded Initial Data (Fallback for Preview / Offline Mode)
     // =========================================================================
     const INITIAL_DATA = [
-      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團1", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*1 / PB(隨機)1", "購買途徑": "J 團購", "本體價格": 335, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "1"},
-      {"訂單名稱": "MS 簽售", "通路": "MS", "同批次團序": "單團", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "J 團購", "本體價格": 830, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "2"},
-      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團1", "活動／批次": "一般特典", "成員": "SEEONE, MOON", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "找人自購(艾肯)", "本體價格": 814, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "多JU MOON 一組", "id": "3"},
-      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團2", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "找人自購(艾肯)", "本體價格": 284, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "4"},
-      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團2", "活動／批次": "一般特典", "成員": "SEEONE, SORA", "小卡張數": 3, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 3a+b / PB(黑+白)+(隨機)3", "購買途徑": "舟團購", "本體價格": 1235, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "指定SORA3a+b(分給三個人)(白版)", "id": "5"},
-      {"訂單名稱": "MP", "通路": "MP", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "舟團購", "本體價格": 800, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "6"},
-      {"訂單名稱": "AM", "通路": "AM", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "找人自購(星河集美)", "本體價格": 804, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "7"},
-      {"訂單名稱": "AM 幸運卡", "通路": "AM", "同批次團序": "單團", "活動／批次": "幸運卡", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "J 團購", "本體價格": 265, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "8"},
-      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團1", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "FB社團", "本體價格": 150, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "9"},
-      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團2", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 2, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*2", "購買途徑": "J 團購", "本體價格": 550, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "10"},
-      {"訂單名稱": "MNET A版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "A版", "成員": "SEEONE, SORA, HANSUNG", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "SEEONE / PB(隨機)1", "購買途徑": "得咪團購", "本體價格": 490, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "SORA+HANSUNG(SORA已出)", "id": "11"},
-      {"訂單名稱": "打歌卡 1.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "1.0", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小海團購", "本體價格": 1200, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "12"},
-      {"訂單名稱": "打歌卡 2.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "2.0", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小紅書(寄韓國)", "本體價格": 1500, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "13"},
-      {"訂單名稱": "OY 幸運卡", "通路": "OY", "同批次團序": "單團", "活動／批次": "幸運卡", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "脆", "本體價格": 508, "二補金額": "", "已收回金額": "", "付款狀態": "已結清", "物流狀態": "待寄出", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "14"},
-      {"訂單名稱": "京東 中文卡背", "通路": "京東", "同批次團序": "單團", "活動／批次": "中文卡背", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 383, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "15"},
-      {"訂單名稱": "KKT", "通路": "KKT", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "16"},
-      {"訂單名稱": "MUS", "通路": "MUS", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "17"},
-      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團3", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 350, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "18"},
-      {"訂單名稱": "應援 大屏", "通路": "應援", "同批次團序": "單團", "活動／批次": "大屏", "成員": "SEEONE", "小卡張數": 0, "配置類型": "應援", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": 1050, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "19"},
-      {"訂單名稱": "WM", "通路": "WM", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE a+b", "購買途徑": "鹹魚", "本體價格": 525, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "20"},
-      {"訂單名稱": "NEMOZ", "通路": "NEMOZ", "同批次團序": "單團", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "披薩團購", "本體價格": 355, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "21"},
-      {"訂單名稱": "MNET B版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "B版", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": "", "二補金額": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "22"},
-      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團1", "活動／批次": "1.0簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": "", "二補金額": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "23"},
-      {"訂單名稱": "MNET 2.0簽售", "通路": "MNET", "同批次團序": "單團", "活動／批次": "2.0簽售", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": "", "二補金額": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "24"},
-      {"訂單名稱": "MA 簽售", "通路": "MA", "同批次團序": "單團", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": 323, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "25"},
-      {"訂單名稱": "WM 1.0簽售", "通路": "WM", "同批次團序": "單團", "活動／批次": "1.0簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 147, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "26"},
-      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團1", "活動／批次": "2.0簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": 128, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "27"},
-      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團1", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 152, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "28"},
-      {"訂單名稱": "JU 簽售", "通路": "JU", "同批次團序": "單團", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 133, "二補金額": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "29"},
-      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團2", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 150, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "30"},
-      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團3", "活動／批次": "簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "^_^團購", "本體價格": "", "二補金額": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "31"},
-      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團2", "活動／批次": "1.0簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": "", "二補金額": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "32"},
-      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團2", "活動／批次": "2.0簽售", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "", "本體價格": 132, "二補金額": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "33"}
+      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團1", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*1 / PB(隨機)1", "購買途徑": "J 團購", "本體價格": 335, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "1"},
+      {"訂單名稱": "MS 簽售", "通路": "MS", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "J 團購", "本體價格": 830, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "2"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團1", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE, MOON", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "找人自購(艾肯)", "本體價格": 814, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "多JU MOON 一組", "id": "3"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團2", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "找人自購(艾肯)", "本體價格": 284, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "4"},
+      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團2", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE, SORA", "小卡張數": 3, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 3a+b / PB(黑+白)+(隨機)3", "購買途徑": "舟團購", "本體價格": 1235, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "指定SORA3a+b(分給三個人)(白版)", "id": "5"},
+      {"訂單名稱": "MP", "通路": "MP", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "舟團購", "本體價格": 800, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "6"},
+      {"訂單名稱": "AM", "通路": "AM", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "找人自購(星河集美)", "本體價格": 804, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "7"},
+      {"訂單名稱": "AM 幸運卡", "通路": "AM", "同批次團序": "單團", "活動／批次": "幸運卡", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "J 團購", "本體價格": 265, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "8"},
+      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團1", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "FB社團", "本體價格": 150, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "9"},
+      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團2", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*2", "購買途徑": "J 團購", "本體價格": 550, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "10"},
+      {"訂單名稱": "MNET A版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "A版", "發售時間": "", "成員": "SEEONE, SORA, HANSUNG", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "SEEONE / PB(隨機)1", "購買途徑": "得咪團購", "本體價格": 490, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "SORA+HANSUNG(SORA已出)", "id": "11"},
+      {"訂單名稱": "打歌卡 1.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "1.0", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小海團購", "本體價格": 1200, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "12"},
+      {"訂單名稱": "打歌卡 2.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "2.0", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小紅書(寄韓國)", "本體價格": 1500, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "13"},
+      {"訂單名稱": "OY 幸運卡", "通路": "OY", "同批次團序": "單團", "活動／批次": "幸運卡", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "脆", "本體價格": 508, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已結清", "物流狀態": "待寄出", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "14"},
+      {"訂單名稱": "京東 中文卡背", "通路": "京東", "同批次團序": "單團", "活動／批次": "中文卡背", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 383, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "15"},
+      {"訂單名稱": "KKT", "通路": "KKT", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "16"},
+      {"訂單名稱": "MUS", "通路": "MUS", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "17"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團3", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 350, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "18"},
+      {"訂單名稱": "應援 大屏", "通路": "應援", "同批次團序": "單團", "活動／批次": "大屏", "發售時間": "", "成員": "SEEONE", "小卡張數": 0, "配置類型": "應援", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": 1050, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "19"},
+      {"訂單名稱": "WM", "通路": "WM", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE a+b", "購買途徑": "鹹魚", "本體價格": 525, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "20"},
+      {"訂單名稱": "NEMOZ", "通路": "NEMOZ", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "披薩團購", "本體價格": 355, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "21"},
+      {"訂單名稱": "MNET B版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "B版", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "22"},
+      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團1", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "23"},
+      {"訂單名稱": "MNET 2.0簽售", "通路": "MNET", "同批次團序": "單團", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "24"},
+      {"訂單名稱": "MA 簽售", "通路": "MA", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": 323, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "25"},
+      {"訂單名稱": "WM 1.0簽售", "通路": "WM", "同批次團序": "單團", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 147, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "26"},
+      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團1", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": 128, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "27"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團1", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 152, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "28"},
+      {"訂單名稱": "JU 簽售", "通路": "JU", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 133, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "29"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團2", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 150, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "30"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團3", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "^_^團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "31"},
+      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團2", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "32"},
+      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團2", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "", "本體價格": 132, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "33"}
     ];
 
     // =========================================================================
@@ -598,6 +685,8 @@
     let isSyncing = false;
     let currentView = 'binder'; // 'binder' | 'tracker' | 'seller'
     let quickFilter = null; // null | 'PENDING' | 'SHIPPING'
+    let filterChannel = '';
+    let filterEvent = '';
     let searchQuery = '';
     let maskAmount = false;
     let currentRate = loadSavedRate();
@@ -609,8 +698,21 @@
     let draftImageStatus = '未出圖';
     let toastTimer = null;
 
+    // Cropper state
+    let cropState = {
+      img: null,
+      trimmedCanvas: null,
+      source: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+    };
+
     // =========================================================================
-    // 3. Utility Helpers
+    // 3. Utility & Config Helpers
     // =========================================================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -621,13 +723,28 @@
         .replace(/'/g, '&#39;');
     }
 
+    /**
+     * Cloudinary 動態縮圖加速：
+     * 自動插入 f_auto,q_auto,w_{width},c_limit 參數，依版位回傳最輕量的 WebP/AVIF 縮圖。
+     */
+    function getOptimizedImageUrl(url, width = 400) {
+      const clean = String(url || '').trim();
+      if (!clean || clean.startsWith('data:')) return clean;
+      if (!clean.includes('res.cloudinary.com') || !clean.includes('/image/upload/')) {
+        return clean;
+      }
+      if (/\/image\/upload\/[^/]*f_auto/.test(clean)) return clean;
+      return clean.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+    }
+
     function toNum(v) {
+      if (v === '' || v === null || v === undefined) return 0;
       const n = Number(v);
-      return Number.isFinite(n) ? n : 0;
+      return Number.isNaN(n) ? 0 : n;
     }
 
     function formatCurrency(num) {
-      return `NT$ ${Math.round(num).toLocaleString('zh-TW')}`;
+      return `NT$ ${Math.round(num).toLocaleString('en-US')}`;
     }
 
     function showToast(msg) {
@@ -635,27 +752,70 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add('hidden');
-      }, 2800);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function loadSavedRate() {
+    function normalizeRecord(raw, idx = 0) {
+      return {
+        id: String(raw.id ?? `local-${idx + 1}`),
+        '訂單名稱': String(raw['訂單名稱'] || '').trim(),
+        '通路': String(raw['通路'] || '').trim(),
+        '同批次團序': String(raw['同批次團序'] || '單團').trim(),
+        '活動／批次': String(raw['活動／批次'] || '一般特典').trim(),
+        '發售時間': String(raw['發售時間'] || '').trim(),
+        '成員': String(raw['成員'] || '').trim(),
+        '小卡張數': toNum(raw['小卡張數']),
+        '配置類型': String(raw['配置類型'] || '單卡').trim(),
+        '版本／品項明細': String(raw['版本／品項明細'] || '').trim(),
+        '購買途徑': String(raw['購買途徑'] || '').trim(),
+        '本體價格': raw['本體價格'] === '' || raw['本體價格'] === null || raw['本體價格'] === undefined ? '' : toNum(raw['本體價格']),
+        '本體價格(CNY)': raw['本體價格(CNY)'] === '' || raw['本體價格(CNY)'] === null || raw['本體價格(CNY)'] === undefined ? '' : Number(raw['本體價格(CNY)']),
+        '二補金額': raw['二補金額'] === '' || raw['二補金額'] === null || raw['二補金額'] === undefined ? '' : toNum(raw['二補金額']),
+        '二補金額(CNY)': raw['二補金額(CNY)'] === '' || raw['二補金額(CNY)'] === null || raw['二補金額(CNY)'] === undefined ? '' : Number(raw['二補金額(CNY)']),
+        '已收回金額': raw['已收回金額'] === '' || raw['已收回金額'] === null || raw['已收回金額'] === undefined ? '' : toNum(raw['已收回金額']),
+        '付款狀態': String(raw['付款狀態'] || '已付本體(待二補)').trim(),
+        '物流狀態': String(raw['物流狀態'] || '未出貨').trim(),
+        '小卡圖片 URL': String(raw['小卡圖片 URL'] || '').trim(),
+        '圖片狀態': String(raw['圖片狀態'] || '未出圖').trim(),
+        '歸屬狀態': String(raw['歸屬狀態'] || '自留').trim(),
+        '快速連結': String(raw['快速連結'] || '').trim(),
+        '備註': String(raw['備註'] || '').trim(),
+      };
+    }
+
+    function loadLocalRecords() {
       try {
-        const saved = Number(localStorage.getItem(RATE_STORAGE_KEY));
-        if (saved > 0) return saved;
-      } catch {}
-      return 4.50;
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(normalizeRecord);
+          }
+        }
+      } catch (e) {
+        console.warn('讀取本機快取失敗', e);
+      }
+      return INITIAL_DATA.map(normalizeRecord);
+    }
+
+    function saveLocalRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.warn('寫入本機快取失敗', e);
+      }
     }
 
     function getCloudConfig() {
-      let saved = {};
+      let stored = {};
       try {
-        saved = JSON.parse(localStorage.getItem(CLOUD_STORAGE_KEY) || '{}');
-      } catch {}
+        stored = JSON.parse(localStorage.getItem(CLOUD_STORAGE_KEY) || '{}');
+      } catch {
+        stored = {};
+      }
       return {
-        cloudName: (saved.cloudName || APP_CONFIG.CLOUDINARY_CLOUD_NAME || '').trim(),
-        uploadPreset: (saved.uploadPreset || APP_CONFIG.CLOUDINARY_UPLOAD_PRESET || '').trim(),
+        cloudName: (stored.cloudName || APP_CONFIG.CLOUDINARY_CLOUD_NAME || '').trim(),
+        uploadPreset: (stored.uploadPreset || APP_CONFIG.CLOUDINARY_UPLOAD_PRESET || '').trim(),
       };
     }
 
@@ -666,15 +826,20 @@
       const badge = document.getElementById('cloudStatusBadge');
       if (cfg.cloudName && cfg.uploadPreset) {
         badge.textContent = '已就緒';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink font-medium';
       } else {
         badge.textContent = '待填 Cloud Name';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-warm-tint text-warm-ink';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-warm-tint text-warm-ink font-medium';
       }
     }
 
+    function loadSavedRate() {
+      const v = Number(localStorage.getItem(RATE_STORAGE_KEY));
+      return v && v > 0 ? v : 4.50;
+    }
+
     function updateRateUI() {
-      const formatted = Number(currentRate).toFixed(2);
+      const formatted = currentRate.toFixed(2);
       document.getElementById('ratePillValue').textContent = formatted;
       document.getElementById('inputManualRate').value = formatted;
       document.getElementById('rateSourceBadge').textContent = rateSource;
@@ -684,84 +849,50 @@
     async function fetchLiveRate(showFeedback = false) {
       try {
         const res = await fetch('https://open.er-api.com/v6/latest/CNY');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('rate fetch failed');
         const data = await res.json();
-        const twd = data?.rates?.TWD;
+        const twd = Number(data?.rates?.TWD);
         if (twd && twd > 0) {
-          currentRate = Number(twd.toFixed(4));
+          currentRate = twd;
           rateSource = '即時匯率';
           localStorage.setItem(RATE_STORAGE_KEY, String(currentRate));
           updateRateUI();
           if (showFeedback) showToast(`已更新即時匯率：1 CNY = ${currentRate.toFixed(2)} TWD`);
         }
       } catch {
-        if (showFeedback) showToast('無法取得即時匯率，可手動輸入套用');
+        if (showFeedback) showToast('無法抓取即時匯率，請手動輸入');
       }
     }
 
-    function updateSyncStatusUI(state, label) {
+    function updateSyncStatusUI(state, text) {
       const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncStatusText');
-      text.textContent = label;
+      const label = document.getElementById('syncStatusText');
+      label.textContent = text;
       if (state === 'connected') {
         dot.className = 'w-2 h-2 rounded-full bg-accent';
       } else if (state === 'syncing') {
-        dot.className = 'w-2 h-2 rounded-full bg-[#D4A14A] animate-pulse';
+        dot.className = 'w-2 h-2 rounded-full bg-warm-ink animate-pulse';
       } else {
-        dot.className = 'w-2 h-2 rounded-full bg-ink-secondary/45';
+        dot.className = 'w-2 h-2 rounded-full bg-ink-secondary/50';
       }
     }
 
-    function normalizeRecord(r) {
-      return {
-        '訂單名稱': '',
-        '通路': '',
-        '同批次團序': '單團',
-        '活動／批次': '一般特典',
-        '成員': '',
-        '小卡張數': 0,
-        '配置類型': '單卡',
-        '版本／品項明細': '',
-        '購買途徑': '',
-        '本體價格': '',
-        '二補金額': '',
-        '已收回金額': '',
-        '付款狀態': '已付本體(待二補)',
-        '物流狀態': '未出貨',
-        '小卡圖片 URL': '',
-        '圖片狀態': '未出圖',
-        '歸屬狀態': '自留',
-        '快速連結': '',
-        '備註': '',
-        ...r,
-        id: String(r.id),
-      };
-    }
-
-    function loadLocalRecords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed.map(normalizeRecord);
-          }
-        }
-      } catch {}
-      return JSON.parse(JSON.stringify(INITIAL_DATA)).map(normalizeRecord);
-    }
-
-    function saveLocalRecords() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-      } catch {
-        showToast('本機儲存空間已滿，建議移除部分圖片或改用 Cloudinary');
-      }
-    }
-
+    // =========================================================================
+    // 4. Notion Sync & Sorting / Filtering Logic
+    // =========================================================================
     async function fetchFromNotion(showFeedback = false) {
       if (isSyncing) return;
       isSyncing = true;
+
+      // 秒開快取（Stale-While-Revalidate）：初次載入先顯示上次快取的圖鑑，背景同步 Notion
+      if (records.length === 0) {
+        const cached = loadLocalRecords();
+        if (cached.length > 0) {
+          records = cached;
+          renderAll();
+        }
+      }
+
       updateSyncStatusUI('syncing', '同步中...');
       try {
         const res = await fetch(APP_CONFIG.API_ENDPOINT, { method: 'GET' });
@@ -774,25 +905,24 @@
           throw new Error('回傳格式不正確');
         }
         records = data.records.map(normalizeRecord);
+        saveLocalRecords();
         isNotionConnected = true;
         updateSyncStatusUI('connected', 'Notion 已同步');
         renderAll();
         if (showFeedback) showToast(`已從 Notion 載入 ${records.length} 筆紀錄`);
       } catch (err) {
-        console.warn('Notion API unavailable, using local preview mode:', err.message);
         isNotionConnected = false;
-        if (records.length === 0) records = loadLocalRecords();
-        updateSyncStatusUI('offline', '本機預覽模式');
+        if (records.length === 0) {
+          records = loadLocalRecords();
+        }
+        updateSyncStatusUI('local', '本機預覽模式');
         renderAll();
-        if (showFeedback) showToast('目前為本機預覽模式（部署至 Vercel 後自動連線 Notion）');
+        if (showFeedback) showToast('目前為本機預覽模式（尚未連上 /api/notion）');
       } finally {
         isSyncing = false;
       }
     }
 
-    // =========================================================================
-    // 4. Filtering & Stats
-    // =========================================================================
     function isPendingOrder(r) {
       return r['付款狀態'] === '待付款' || r['付款狀態'] === '已跟團(待報價)';
     }
@@ -801,31 +931,113 @@
       return ['國際運輸中', '已到貨(台灣)', '待寄出', '已寄出待取貨'].includes(r['物流狀態']);
     }
 
+    /**
+     * 五大分類排序權重：
+     * 1. 專輯卡  2. 打歌卡  3. 通路特典  4. 幸運卡  5. 簽售  6. 其他（如應援）
+     */
+    function getCategoryInfo(record) {
+      const ch = String(record['通路'] || '');
+      const batch = String(record['活動／批次'] || '');
+      const name = String(record['訂單名稱'] || '');
+      const combined = `${ch} ${batch} ${name}`;
+
+      if (combined.includes('專輯卡')) return { order: 1, label: '專輯卡' };
+      if (combined.includes('打歌卡')) return { order: 2, label: '打歌卡' };
+      if (combined.includes('幸運卡') || combined.includes('LD')) return { order: 4, label: '幸運卡' };
+      if (combined.includes('簽售')) return { order: 5, label: '簽售' };
+      if (ch.includes('應援') || record['配置類型'] === '應援') return { order: 6, label: '其他' };
+      return { order: 3, label: '通路特典' };
+    }
+
+    /**
+     * 卡面排序：分類順序 → 發售時間（早到晚，無日期排後）→ 英文字母順序
+     */
+    function compareCardEntries([nameA, listA], [nameB, listB]) {
+      const catA = getCategoryInfo(listA[0]).order;
+      const catB = getCategoryInfo(listB[0]).order;
+      if (catA !== catB) return catA - catB;
+
+      const dateA = listA.find((r) => r['發售時間'])?.['發售時間'] || '';
+      const dateB = listB.find((r) => r['發售時間'])?.['發售時間'] || '';
+      if (dateA && dateB && dateA !== dateB) return dateA.localeCompare(dateB);
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+
+      return nameA.localeCompare(nameB, 'en', { numeric: true, sensitivity: 'base' });
+    }
+
+    function updateFilterDropdowns() {
+      const chSelect = document.getElementById('filterChannel');
+      const evSelect = document.getElementById('filterEvent');
+
+      const channels = Array.from(new Set(records.map((r) => r['通路']).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, 'zh-Hant')
+      );
+      const events = Array.from(new Set(records.map((r) => r['活動／批次']).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, 'zh-Hant')
+      );
+
+      chSelect.innerHTML =
+        `<option value="">所有通路 (${channels.length})</option>` +
+        channels.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      evSelect.innerHTML =
+        `<option value="">所有活動 (${events.length})</option>` +
+        events.map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+
+      chSelect.value = channels.includes(filterChannel) ? filterChannel : '';
+      evSelect.value = events.includes(filterEvent) ? filterEvent : '';
+
+      const hasAnyFilter = Boolean(filterChannel || filterEvent || searchQuery.trim() || quickFilter);
+      document.getElementById('btnResetFilters').classList.toggle('hidden', !hasAnyFilter);
+
+      const chip = document.getElementById('activeFilterChip');
+      if (quickFilter) {
+        chip.classList.remove('hidden');
+        document.getElementById('activeFilterLabel').textContent =
+          quickFilter === 'PENDING' ? '篩選：待付款／待報價' : '篩選：運輸中／已抵台';
+      } else {
+        chip.classList.add('hidden');
+      }
+    }
+
     function getFilteredRecords() {
       const q = searchQuery.trim().toLowerCase();
       return records.filter((r) => {
+        if (filterChannel && r['通路'] !== filterChannel) return false;
+        if (filterEvent && r['活動／批次'] !== filterEvent) return false;
         if (quickFilter === 'PENDING' && !isPendingOrder(r)) return false;
         if (quickFilter === 'SHIPPING' && !isShippingOrder(r)) return false;
-        if (!q) return true;
-        const hay = [
-          r['訂單名稱'], r['通路'], r['活動／批次'], r['購買途徑'],
-          r['成員'], r['版本／品項明細'], r['備註'], r['付款狀態'], r['物流狀態']
-        ].join(' ').toLowerCase();
-        return hay.includes(q);
+        if (q) {
+          const hay = [
+            r['訂單名稱'],
+            r['通路'],
+            r['活動／批次'],
+            r['購買途徑'],
+            r['成員'],
+            r['配置類型'],
+            r['版本／品項明細'],
+            r['備註'],
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
     }
 
+    // =========================================================================
+    // 5. Rendering (Stats, Binder, Tracker, Seller)
+    // =========================================================================
     function renderStats() {
       const active = records.filter((r) => r['付款狀態'] !== '未購入' && r['歸屬狀態'] !== '已出物');
-      const totalCards = active.reduce((sum, r) => sum + toNum(r['小卡張數']), 0);
-      const uniqueFaces = new Set(records.map((r) => r['訂單名稱'])).size;
+      const totalCards = active.reduce((s, r) => s + toNum(r['小卡張數']), 0);
+      const uniqueFaces = new Set(active.map((r) => r['訂單名稱']).filter(Boolean)).size;
 
       const grossSpent = records
         .filter((r) => r['付款狀態'] !== '未購入')
-        .reduce((sum, r) => sum + toNum(r['本體價格']) + toNum(r['二補金額']), 0);
-      const totalRecovered = records
-        .filter((r) => r['付款狀態'] !== '未購入')
-        .reduce((sum, r) => sum + toNum(r['已收回金額']), 0);
+        .reduce((s, r) => s + toNum(r['本體價格']) + toNum(r['二補金額']), 0);
+      const totalRecovered = records.reduce((s, r) => s + toNum(r['已收回金額']), 0);
       const netSpent = Math.max(0, grossSpent - totalRecovered);
 
       const pendingCount = records.filter(isPendingOrder).length;
@@ -834,54 +1046,30 @@
       const receivedCount = records.filter((r) => r['物流狀態'] === '已收貨').length;
 
       document.getElementById('statTotalCards').textContent = totalCards;
-      document.getElementById('statTotalOrdersSub').textContent = `${uniqueFaces} 種卡面 · ${records.length} 筆跟團`;
-
+      document.getElementById('statTotalOrdersSub').textContent = `${uniqueFaces} 種卡面 · ${active.length} 筆跟團`;
       document.getElementById('statNetSpent').textContent = maskAmount ? 'NT$ •••••' : formatCurrency(netSpent);
       document.getElementById('statSpentBreakdown').textContent = maskAmount
         ? '金額已隱藏'
         : `總支出 $${Math.round(grossSpent).toLocaleString()} · 已收回 $${Math.round(totalRecovered).toLocaleString()}`;
-
       document.getElementById('statPendingCount').textContent = pendingCount;
       document.getElementById('statSecondPaySub').textContent = `另含 ${secondPayCount} 筆待二補`;
-
       document.getElementById('statShippingCount').textContent = shippingCount;
       document.getElementById('statReceivedSub').textContent = `已收貨 ${receivedCount} 筆`;
-
-      // Filter chip
-      const chip = document.getElementById('activeFilterChip');
-      const label = document.getElementById('activeFilterLabel');
-      if (quickFilter === 'PENDING') {
-        chip.classList.remove('hidden');
-        label.textContent = '篩選：待付款／待報價';
-      } else if (quickFilter === 'SHIPPING') {
-        chip.classList.remove('hidden');
-        label.textContent = '篩選：運輸中／已抵台';
-      } else {
-        chip.classList.add('hidden');
-      }
     }
 
-    // =========================================================================
-    // 5. Render Views
-    // =========================================================================
-    function statusBadgeHtml(text) {
-      if (['待付款', '已跟團(待報價)', '未購入'].includes(text)) {
-        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-warm-tint text-warm-ink">${escapeHtml(text)}</span>`;
+    function statusBadgeHtml(status) {
+      if (!status) return '';
+      if (['待付款', '已跟團(待報價)', '未購入'].includes(status)) {
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-warm-tint text-warm-ink">${escapeHtml(status)}</span>`;
       }
-      if (['已結清', '已收貨', '已到貨(台灣)', '已寄出待取貨'].includes(text)) {
-        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-tint text-blue-ink">${escapeHtml(text)}</span>`;
+      if (['已結清', '已收貨', '已到貨(台灣)', '國際運輸中', '待寄出', '已寄出待取貨'].includes(status)) {
+        return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-tint text-blue-ink">${escapeHtml(status)}</span>`;
       }
-      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-soft-gray text-ink-secondary">${escapeHtml(text)}</span>`;
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-soft-gray text-ink-secondary">${escapeHtml(status)}</span>`;
     }
 
     function renderBinderView(filtered) {
       const container = document.getElementById('viewContainer');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-surface rounded-3xl border border-hairline p-12 text-center text-sm text-ink-secondary">找不到符合條件的小卡紀錄</div>`;
-        return;
-      }
-
-      // Group by 訂單名稱 (card face)
       const faceMap = new Map();
       filtered.forEach((r) => {
         const key = r['訂單名稱'] || '未命名卡面';
@@ -889,9 +1077,20 @@
         faceMap.get(key).push(r);
       });
 
-      const cardsHtml = Array.from(faceMap.entries()).map(([faceName, groupList]) => {
+      if (faceMap.size === 0) {
+        container.innerHTML = `<div class="bg-surface rounded-3xl border border-hairline p-12 text-center text-sm text-ink-secondary">找不到符合條件的小卡紀錄</div>`;
+        return;
+      }
+
+      const sortedFaces = Array.from(faceMap.entries()).sort(compareCardEntries);
+
+      const cardsHtml = sortedFaces.map(([faceName, groupList], idx) => {
         const totalQty = groupList.reduce((s, r) => s + toNum(r['小卡張數']), 0);
         const sharedImg = groupList.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
+        const thumbImg = getOptimizedImageUrl(sharedImg, 400);
+        const isFirstFold = idx < 6;
+        const releaseDate = groupList.find((r) => r['發售時間'])?.['發售時間'] || '';
+        const catInfo = getCategoryInfo(groupList[0]);
         const allUnpurchased = groupList.every((r) => r['付款狀態'] === '未購入');
         const hasPending = groupList.some(isPendingOrder);
         const channel = groupList[0]['通路'] || '';
@@ -901,14 +1100,17 @@
           <div data-face-name="${escapeHtml(faceName)}" class="binder-card group bg-surface rounded-3xl p-2.5 border border-hairline shadow-apple-sm hover:shadow-apple-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col">
             <div class="relative w-full photocard-ratio rounded-2xl overflow-hidden card-placeholder-bg border border-hairline/70 flex items-center justify-center">
               ${
-                sharedImg
-                  ? `<img src="${escapeHtml(sharedImg)}" alt="${escapeHtml(faceName)}" class="w-full h-full object-cover ${allUnpurchased ? 'grayscale opacity-70' : ''}" loading="lazy" />`
+                thumbImg
+                  ? `<img src="${escapeHtml(thumbImg)}" alt="${escapeHtml(faceName)}" class="w-full h-full object-cover opacity-0 transition-opacity duration-300 ${allUnpurchased ? 'grayscale opacity-70' : ''}" loading="${isFirstFold ? 'eager' : 'lazy'}" fetchpriority="${isFirstFold ? 'high' : 'auto'}" decoding="async" onload="this.classList.remove('opacity-0')" />`
                   : `<div class="text-center px-3">
                       <div class="text-xs font-semibold tracking-wider text-blue-ink/70 uppercase">${escapeHtml(channel)}</div>
                       <div class="text-[11px] font-medium text-ink-primary/80 mt-1 line-clamp-2">${escapeHtml(faceName)}</div>
                       <div class="text-[10px] text-ink-secondary/70 mt-2">尚未上傳圖片</div>
                     </div>`
               }
+              <div class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[9px] font-medium backdrop-blur-md bg-surface/80 text-ink-secondary shadow-sm">
+                ${escapeHtml(catInfo.label)}
+              </div>
               <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md ${
                 groupList.length > 1 ? 'bg-warm-tint/95 text-warm-ink' : 'bg-surface/85 text-ink-secondary'
               } shadow-sm">
@@ -920,7 +1122,7 @@
             <div class="pt-2.5 px-1 flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <h3 class="text-xs sm:text-sm font-semibold text-ink-primary truncate">${escapeHtml(faceName)}</h3>
-                <p class="text-[11px] text-ink-secondary truncate mt-0.5">${escapeHtml(groupList.map((g) => g['購買途徑'] || '待補團主').join('、'))}</p>
+                <p class="text-[11px] text-ink-secondary truncate mt-0.5">${escapeHtml(releaseDate ? `${releaseDate} · ` : '')}${escapeHtml(groupList.map((g) => g['購買途徑'] || '待補團主').join('、'))}</p>
               </div>
               <span class="shrink-0 text-[11px] font-semibold text-blue-ink bg-blue-tint px-2 py-0.5 rounded-full">${totalQty}張</span>
             </div>
@@ -942,9 +1144,12 @@
     function renderOrderRow(r, withCheckbox = false) {
       const isChecked = selectedOrderIds.has(r.id);
       const gross = toNum(r['本體價格']) + toNum(r['二補金額']);
+      const totalCny = toNum(r['本體價格(CNY)']) + toNum(r['二補金額(CNY)']);
       const priceText = r['本體價格'] === '' && r['二補金額'] === '' ? '待報價' : `$${gross.toLocaleString()}`;
+      const cnyHint = totalCny > 0 ? `<span class="block text-[10px] font-normal text-ink-secondary">¥${totalCny}</span>` : '';
       const quickLink = (r['快速連結'] || '').trim();
       const safeLink = quickLink && !/^https?:\/\//i.test(quickLink) ? `https://${quickLink}` : quickLink;
+      const miniThumb = getOptimizedImageUrl(r['小卡圖片 URL'], 120);
 
       return `
         <div data-order-id="${escapeHtml(r.id)}" data-card-name="${escapeHtml(r['訂單名稱'])}" class="order-row px-4 sm:px-5 py-3.5 hover:bg-canvas/70 transition-colors cursor-pointer flex items-center justify-between gap-3">
@@ -952,8 +1157,8 @@
             ${withCheckbox ? `<input type="checkbox" class="order-checkbox w-4 h-4 rounded accent-[#7BA7C7] cursor-pointer shrink-0" data-id="${escapeHtml(r.id)}" ${isChecked ? 'checked' : ''} />` : ''}
             <div class="w-10 h-14 rounded-lg overflow-hidden shrink-0 card-placeholder-bg border border-hairline flex items-center justify-center">
               ${
-                r['小卡圖片 URL']
-                  ? `<img src="${escapeHtml(r['小卡圖片 URL'])}" alt="" class="w-full h-full object-cover" loading="lazy" />`
+                miniThumb
+                  ? `<img src="${escapeHtml(miniThumb)}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async" />`
                   : `<span class="text-[9px] font-semibold text-blue-ink">${escapeHtml(r['通路'] || '')}</span>`
               }
             </div>
@@ -975,7 +1180,7 @@
               ${statusBadgeHtml(r['付款狀態'])}
               ${statusBadgeHtml(r['物流狀態'])}
             </div>
-            <span class="text-xs font-semibold text-ink-primary min-w-[54px] text-right">${maskAmount ? '•••' : priceText}</span>
+            <span class="text-xs font-semibold text-ink-primary min-w-[54px] text-right leading-tight">${maskAmount ? '•••' : `${priceText}${cnyHint}`}</span>
           </div>
         </div>
       `;
@@ -1100,6 +1305,7 @@
     }
 
     function renderAll() {
+      updateFilterDropdowns();
       renderStats();
       const filtered = getFilteredRecords();
       if (currentView === 'binder') renderBinderView(filtered);
@@ -1109,7 +1315,7 @@
     }
 
     // =========================================================================
-    // 6. Drawer Logic & Shared Image Upload
+    // 6. Drawer Logic, Shared Image Upload & 55:85 Auto-Cropper
     // =========================================================================
     function openDrawer(cardName, orderId) {
       activeCardName = cardName;
@@ -1187,7 +1393,7 @@
       document.getElementById('fImageStatus').value = draftImageStatus;
 
       if (draftImageUrl) {
-        preview.src = draftImageUrl;
+        preview.src = getOptimizedImageUrl(draftImageUrl, 400);
         preview.classList.remove('hidden');
         placeholder.classList.add('hidden');
         removeBtn.classList.remove('hidden');
@@ -1200,10 +1406,10 @@
     }
 
     function updateQuickLinkBtnUI() {
-      const raw = document.getElementById('fQuickLink').value.trim();
+      const val = document.getElementById('fQuickLink').value.trim();
       const btn = document.getElementById('btnOpenQuickLink');
-      if (raw) {
-        btn.href = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+      if (val) {
+        btn.href = /^https?:\/\//i.test(val) ? val : `https://${val}`;
         btn.classList.remove('hidden');
         btn.classList.add('inline-flex');
       } else {
@@ -1212,146 +1418,99 @@
       }
     }
 
-    function populateDrawerForm(templateRecord = null, nextSeq = null) {
-      const existing = activeOrderId ? records.find((r) => r.id === activeOrderId) : null;
-      const r = existing || (templateRecord
-        ? {
-            '訂單名稱': templateRecord['訂單名稱'],
-            '通路': templateRecord['通路'],
-            '活動／批次': templateRecord['活動／批次'],
-            '同批次團序': `團${nextSeq || 2}`,
-            '成員': templateRecord['成員'],
-            '小卡張數': 1,
-            '配置類型': templateRecord['配置類型'],
-            '版本／品項明細': '',
-            '購買途徑': '',
-            '本體價格': '',
-            '二補金額': '',
-            '已收回金額': '',
-            '付款狀態': '已跟團(待報價)',
-            '物流狀態': '未出貨',
-            '小卡圖片 URL': templateRecord['小卡圖片 URL'] || '',
-            '圖片狀態': templateRecord['圖片狀態'] || '未出圖',
-            '歸屬狀態': '自留',
-            '快速連結': '',
-            '備註': '',
-          }
-        : normalizeRecord({ id: '' }));
+    function populateDrawerForm(templateBase = null, nextGroupNum = 1) {
+      const r = activeOrderId ? records.find((item) => item.id === activeOrderId) : null;
+      const isNew = !r;
 
-      document.getElementById('fTitle').value = r['訂單名稱'] || '';
-      document.getElementById('fChannel').value = r['通路'] || '';
-      document.getElementById('fBatch').value = r['活動／批次'] || '一般特典';
-      document.getElementById('fGroupOrder').value = r['同批次團序'] || '單團';
-      document.getElementById('fSeller').value = r['購買途徑'] || '';
-      document.getElementById('fMembers').value = r['成員'] || 'SEEONE';
-      document.getElementById('fQty').value = r['小卡張數'] ?? 1;
-      document.getElementById('fConfigType').value = r['配置類型'] || '單卡';
-      document.getElementById('fOwnership').value = r['歸屬狀態'] || '自留';
-      document.getElementById('fDetails').value = r['版本／品項明細'] || '';
-      document.getElementById('fPrice').value = r['本體價格'] === '' ? '' : r['本體價格'];
-      document.getElementById('fPriceCny').value = '';
-      document.getElementById('fSecondPay').value = r['二補金額'] === '' ? '' : r['二補金額'];
-      document.getElementById('fSecondPayCny').value = '';
-      document.getElementById('fRecovered').value = r['已收回金額'] === '' ? '' : r['已收回金額'];
-      document.getElementById('fPaymentStatus').value = r['付款狀態'] || '已付本體(待二補)';
-      document.getElementById('fShippingStatus').value = r['物流狀態'] || '未出貨';
-      document.getElementById('fQuickLink').value = r['快速連結'] || '';
-      document.getElementById('fNotes').value = r['備註'] || '';
+      document.getElementById('btnDeleteTrigger').classList.toggle('hidden', isNew);
+      document.getElementById('deleteConfirmBox').classList.add('hidden');
 
-      draftImageUrl = r['小卡圖片 URL'] || '';
-      draftImageStatus = r['圖片狀態'] || '未出圖';
+      if (r) {
+        draftImageUrl = r['小卡圖片 URL'] || '';
+        draftImageStatus = r['圖片狀態'] || (draftImageUrl ? '預覽圖' : '未出圖');
+        document.getElementById('fTitle').value = r['訂單名稱'] || '';
+        document.getElementById('fChannel').value = r['通路'] || '';
+        document.getElementById('fBatch').value = r['活動／批次'] || '一般特典';
+        document.getElementById('fReleaseDate').value = r['發售時間'] || '';
+        document.getElementById('fGroupOrder').value = r['同批次團序'] || '單團';
+        document.getElementById('fSeller').value = r['購買途徑'] || '';
+        document.getElementById('fMembers').value = r['成員'] || 'SEEONE';
+        document.getElementById('fQty').value = r['小卡張數'] ?? 1;
+        document.getElementById('fConfigType').value = r['配置類型'] || '單卡';
+        document.getElementById('fOwnership').value = r['歸屬狀態'] || '自留';
+        document.getElementById('fDetails').value = r['版本／品項明細'] || '';
+        document.getElementById('fPrice').value = r['本體價格'] === '' ? '' : r['本體價格'];
+        document.getElementById('fPriceCny').value = r['本體價格(CNY)'] === '' ? '' : r['本體價格(CNY)'];
+        document.getElementById('fSecondPay').value = r['二補金額'] === '' ? '' : r['二補金額'];
+        document.getElementById('fSecondPayCny').value = r['二補金額(CNY)'] === '' ? '' : r['二補金額(CNY)'];
+        document.getElementById('fRecovered').value = r['已收回金額'] === '' ? '' : r['已收回金額'];
+        document.getElementById('fPaymentStatus').value = r['付款狀態'] || '已付本體(待二補)';
+        document.getElementById('fShippingStatus').value = r['物流狀態'] || '未出貨';
+        document.getElementById('fQuickLink').value = r['快速連結'] || '';
+        document.getElementById('fNotes').value = r['備註'] || '';
+      } else {
+        draftImageUrl = templateBase ? templateBase['小卡圖片 URL'] || '' : '';
+        draftImageStatus = templateBase ? templateBase['圖片狀態'] || '未出圖' : '未出圖';
+        document.getElementById('fTitle').value = templateBase ? templateBase['訂單名稱'] : '';
+        document.getElementById('fChannel').value = templateBase ? templateBase['通路'] : '';
+        document.getElementById('fBatch').value = templateBase ? templateBase['活動／批次'] : '一般特典';
+        document.getElementById('fReleaseDate').value = templateBase ? templateBase['發售時間'] || '' : '';
+        document.getElementById('fGroupOrder').value = templateBase ? `團${Math.min(nextGroupNum, 5)}` : '單團';
+        document.getElementById('fSeller').value = '';
+        document.getElementById('fMembers').value = templateBase ? templateBase['成員'] : 'SEEONE';
+        document.getElementById('fQty').value = 1;
+        document.getElementById('fConfigType').value = '單卡';
+        document.getElementById('fOwnership').value = '自留';
+        document.getElementById('fDetails').value = '';
+        document.getElementById('fPrice').value = '';
+        document.getElementById('fPriceCny').value = '';
+        document.getElementById('fSecondPay').value = '';
+        document.getElementById('fSecondPayCny').value = '';
+        document.getElementById('fRecovered').value = '';
+        document.getElementById('fPaymentStatus').value = '已跟團(待報價)';
+        document.getElementById('fShippingStatus').value = '未出貨';
+        document.getElementById('fQuickLink').value = '';
+        document.getElementById('fNotes').value = '';
+      }
+
       syncDrawerImageUI();
       updateQuickLinkBtnUI();
-
-      document.getElementById('btnDeleteTrigger').style.visibility = existing ? 'visible' : 'hidden';
-      document.getElementById('deleteConfirmBox').classList.add('hidden');
-      document.getElementById('btnDeleteTrigger').classList.remove('hidden');
-    }
-
-    function handleImageFile(file) {
-      if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 700;
-          const scale = Math.min(1, maxW / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const cfg = getCloudConfig();
-          if (cfg.cloudName && cfg.uploadPreset) {
-            showToast('圖片上傳至 Cloudinary 中...');
-            canvas.toBlob(async (blob) => {
-              if (!blob) return;
-              try {
-                const formData = new FormData();
-                formData.append('file', blob, `photocard_${Date.now()}.webp`);
-                formData.append('upload_preset', cfg.uploadPreset);
-
-                const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/image/upload`, {
-                  method: 'POST',
-                  body: formData,
-                });
-                const data = await res.json();
-                if (!res.ok || !data.secure_url) {
-                  throw new Error(data?.error?.message || '上傳失敗');
-                }
-                draftImageUrl = data.secure_url;
-                if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
-                syncDrawerImageUI();
-                showToast('圖片上傳成功！按「儲存變更」即可寫入 Notion');
-              } catch (err) {
-                console.error('Cloudinary upload error:', err);
-                showToast(`圖床上傳失敗：${err.message}`);
-              }
-            }, 'image/webp', 0.85);
-          } else {
-            draftImageUrl = canvas.toDataURL('image/webp', 0.82);
-            if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
-            syncDrawerImageUI();
-            showToast('已載入預覽圖（點右上角齒輪填入 Cloud Name 即可永久存圖）');
-          }
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
     }
 
     async function saveDrawerForm() {
       const title = document.getElementById('fTitle').value.trim();
       const channel = document.getElementById('fChannel').value.trim();
       if (!title || !channel) {
-        showToast('請填寫「訂單名稱」與「通路」');
+        showToast('請至少填寫「訂單名稱」與「通路」');
         return;
       }
 
-      const rawPrice = document.getElementById('fPrice').value.trim();
-      const rawSecond = document.getElementById('fSecondPay').value.trim();
-      const rawRecovered = document.getElementById('fRecovered').value.trim();
+      const numVal = (id) => {
+        const raw = document.getElementById(id).value.trim();
+        return raw === '' ? '' : Number(raw);
+      };
 
       const payload = {
-        id: activeOrderId !== null ? String(activeOrderId) : String(Date.now()),
         '訂單名稱': title,
         '通路': channel,
-        '同批次團序': document.getElementById('fGroupOrder').value,
         '活動／批次': document.getElementById('fBatch').value.trim() || '一般特典',
-        '成員': document.getElementById('fMembers').value.trim(),
-        '小卡張數': Math.max(0, parseInt(document.getElementById('fQty').value, 10) || 0),
-        '配置類型': document.getElementById('fConfigType').value,
-        '版本／品項明細': document.getElementById('fDetails').value.trim(),
+        '發售時間': document.getElementById('fReleaseDate').value.trim(),
+        '同批次團序': document.getElementById('fGroupOrder').value,
         '購買途徑': document.getElementById('fSeller').value.trim(),
-        '本體價格': rawPrice === '' ? '' : Number(rawPrice),
-        '二補金額': rawSecond === '' ? '' : Number(rawSecond),
-        '已收回金額': rawRecovered === '' ? '' : Number(rawRecovered),
+        '成員': document.getElementById('fMembers').value.trim() || 'SEEONE',
+        '小卡張數': toNum(document.getElementById('fQty').value),
+        '配置類型': document.getElementById('fConfigType').value,
+        '歸屬狀態': document.getElementById('fOwnership').value,
+        '版本／品項明細': document.getElementById('fDetails').value.trim(),
+        '本體價格': numVal('fPrice'),
+        '本體價格(CNY)': numVal('fPriceCny'),
+        '二補金額': numVal('fSecondPay'),
+        '二補金額(CNY)': numVal('fSecondPayCny'),
+        '已收回金額': numVal('fRecovered'),
         '付款狀態': document.getElementById('fPaymentStatus').value,
         '物流狀態': document.getElementById('fShippingStatus').value,
         '小卡圖片 URL': draftImageUrl,
         '圖片狀態': draftImageStatus,
-        '歸屬狀態': document.getElementById('fOwnership').value,
         '快速連結': document.getElementById('fQuickLink').value.trim(),
         '備註': document.getElementById('fNotes').value.trim(),
       };
@@ -1360,63 +1519,221 @@
         .filter((r) => r['訂單名稱'] === title && r.id !== activeOrderId)
         .map((r) => r.id);
 
-      const saveBtn = document.getElementById('btnSaveDrawer');
-      saveBtn.disabled = true;
-      saveBtn.textContent = '儲存中...';
+      const btn = document.getElementById('btnSaveDrawer');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
 
       try {
+        let savedRecord = null;
         if (isNotionConnected) {
-          const isEdit = activeOrderId !== null;
-          const res = await fetch(APP_CONFIG.API_ENDPOINT, {
-            method: isEdit ? 'PATCH' : 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(
-              isEdit
-                ? { id: activeOrderId, record: payload, syncSiblingIds: siblingIds }
-                : { record: payload, syncSiblingIds: siblingIds }
-            ),
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error || 'Notion 寫入失敗');
-
-          const savedRecord = normalizeRecord(data.record);
-          if (isEdit) {
-            const idx = records.findIndex((r) => r.id === activeOrderId);
-            if (idx !== -1) records[idx] = savedRecord;
+          if (activeOrderId) {
+            const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: activeOrderId, record: payload, syncSiblingIds: siblingIds }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || '更新失敗');
+            savedRecord = normalizeRecord(data.record);
           } else {
-            records.push(savedRecord);
-            activeOrderId = savedRecord.id;
+            const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ record: payload, syncSiblingIds: siblingIds }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || '新增失敗');
+            savedRecord = normalizeRecord(data.record);
           }
         } else {
-          if (activeOrderId !== null) {
-            const idx = records.findIndex((r) => r.id === activeOrderId);
-            if (idx !== -1) records[idx] = payload;
-          } else {
-            records.push(payload);
-            activeOrderId = payload.id;
-          }
-          saveLocalRecords();
+          savedRecord = normalizeRecord({
+            ...payload,
+            id: activeOrderId || `local-${Date.now()}`,
+          });
         }
 
-        // Sync shared image across same card face locally
+        if (activeOrderId) {
+          const idx = records.findIndex((r) => r.id === activeOrderId);
+          if (idx !== -1) records[idx] = savedRecord;
+        } else {
+          records.push(savedRecord);
+          activeOrderId = savedRecord.id;
+        }
+
+        // 同步同卡面的共用圖片與發售時間
         records.forEach((r) => {
-          if (r['訂單名稱'] === title) {
-            r['小卡圖片 URL'] = draftImageUrl;
-            r['圖片狀態'] = draftImageStatus;
+          if (r['訂單名稱'] === title && r.id !== savedRecord.id) {
+            r['小卡圖片 URL'] = payload['小卡圖片 URL'];
+            r['圖片狀態'] = payload['圖片狀態'];
+            if (payload['發售時間']) r['發售時間'] = payload['發售時間'];
           }
         });
-        if (!isNotionConnected) saveLocalRecords();
 
         activeCardName = title;
+        saveLocalRecords();
         renderAll();
         renderDrawerHeaderAndTabs();
-        showToast(isNotionConnected ? '已同步儲存至 Notion' : '已儲存變更（本機預覽）');
+        populateDrawerForm();
+        showToast(isNotionConnected ? '已同步儲存至 Notion' : '已儲存至本機預覽');
       } catch (err) {
-        console.error('Save error:', err);
         showToast(`儲存失敗：${err.message}`);
       } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = '儲存變更';
+        btn.disabled = false;
+        btn.textContent = '儲存變更';
+      }
+    }
+
+    // --- 55:85 Photocard Cropper ---
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => openCropModal(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openCropModal(img) {
+      cropState.img = img;
+      cropState.trimmedCanvas = null;
+      cropState.source = img;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      document.getElementById('cropModal').classList.remove('hidden');
+      drawCropCanvas();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.add('hidden');
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      const src = cropState.source;
+      if (!src) return;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const baseScale = Math.max(cw / src.width, ch / src.height);
+      const scale = baseScale * cropState.zoom;
+      const dw = src.width * scale;
+      const dh = src.height * scale;
+
+      const maxX = Math.max(0, (dw - cw) / 2);
+      const maxY = Math.max(0, (dh - ch) / 2);
+      cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+
+      const dx = (cw - dw) / 2 + cropState.offsetX;
+      const dy = (ch - dh) / 2 + cropState.offsetY;
+      ctx.drawImage(src, dx, dy, dw, dh);
+    }
+
+    function autoTrimSolidBorders(img) {
+      const tmp = document.createElement('canvas');
+      const maxDim = 900;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      tmp.width = Math.max(1, Math.round(img.width * scale));
+      tmp.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = tmp.getContext('2d');
+      ctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+
+      const { data, width, height } = ctx.getImageData(0, 0, tmp.width, tmp.height);
+      const corners = [
+        [0, 0],
+        [width - 1, 0],
+        [0, height - 1],
+        [width - 1, height - 1],
+      ];
+      let bgR = 0, bgG = 0, bgB = 0;
+      corners.forEach(([x, y]) => {
+        const idx = (y * width + x) * 4;
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+      });
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
+      const threshold = 32;
+      const isBg = (x, y) => {
+        const idx = (y * width + x) * 4;
+        if (data[idx + 3] < 20) return true;
+        return (
+          Math.abs(data[idx] - bgR) < threshold &&
+          Math.abs(data[idx + 1] - bgG) < threshold &&
+          Math.abs(data[idx + 2] - bgB) < threshold
+        );
+      };
+
+      let top = 0, bottom = height - 1, left = 0, right = width - 1;
+      const rowIsBg = (y) => {
+        let nonBg = 0;
+        for (let x = 0; x < width; x += 2) {
+          if (!isBg(x, y)) nonBg++;
+        }
+        return nonBg / (width / 2) < 0.06;
+      };
+      const colIsBg = (x) => {
+        let nonBg = 0;
+        for (let y = top; y <= bottom; y += 2) {
+          if (!isBg(x, y)) nonBg++;
+        }
+        return nonBg / Math.max(1, (bottom - top) / 2) < 0.06;
+      };
+
+      while (top < bottom - 40 && rowIsBg(top)) top++;
+      while (bottom > top + 40 && rowIsBg(bottom)) bottom--;
+      while (left < right - 40 && colIsBg(left)) left++;
+      while (right > left + 40 && colIsBg(right)) right--;
+
+      const out = document.createElement('canvas');
+      out.width = Math.max(1, right - left + 1);
+      out.height = Math.max(1, bottom - top + 1);
+      out.getContext('2d').drawImage(tmp, left, top, out.width, out.height, 0, 0, out.width, out.height);
+      return out;
+    }
+
+    async function uploadCanvasToCloud(canvas) {
+      const cfg = getCloudConfig();
+      if (!cfg.cloudName || !cfg.uploadPreset) {
+        draftImageUrl = canvas.toDataURL('image/webp', 0.85);
+        if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
+        syncDrawerImageUI();
+        showToast('尚未設定 Cloudinary，已暫存於本機預覽');
+        return;
+      }
+
+      showToast('正在上傳圖片至 Cloudinary...');
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88));
+        const formData = new FormData();
+        formData.append('file', blob, 'photocard.webp');
+        formData.append('upload_preset', cfg.uploadPreset);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.secure_url) {
+          throw new Error(data.error?.message || '上傳失敗');
+        }
+        draftImageUrl = data.secure_url;
+        if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
+        syncDrawerImageUI();
+        showToast('圖片上傳成功！按「儲存變更」即可寫入 Notion');
+      } catch (err) {
+        showToast(`圖片上傳失敗：${err.message}`);
       }
     }
 
@@ -1424,78 +1741,73 @@
     // 7. Export CSV & Export Binder PNG
     // =========================================================================
     function exportCsv() {
-      const cols = [
-        '訂單名稱', '通路', '同批次團序', '活動／批次', '成員', '小卡張數',
-        '配置類型', '版本／品項明細', '購買途徑', '本體價格', '二補金額', '已收回金額',
-        '付款狀態', '物流狀態', '小卡圖片 URL', '圖片狀態', '歸屬狀態', '快速連結', '備註'
+      const headers = [
+        '訂單名稱', '通路', '同批次團序', '活動／批次', '發售時間', '成員', '小卡張數',
+        '配置類型', '版本／品項明細', '購買途徑', '本體價格', '本體價格(CNY)',
+        '二補金額', '二補金額(CNY)', '已收回金額', '付款狀態', '物流狀態',
+        '小卡圖片 URL', '圖片狀態', '歸屬狀態', '快速連結', '備註',
       ];
-      const csvEscape = (v) => {
-        const s = String(v ?? '');
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      const csvCell = (val) => {
+        const s = String(val ?? '');
+        if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
       };
-      const rows = [cols.join(',')].concat(
-        records.map((r) => cols.map((c) => csvEscape(r[c])).join(','))
-      );
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const lines = [headers.join(',')];
+      records.forEach((r) => {
+        lines.push(headers.map((h) => csvCell(r[h])).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = '特典跟團_Notion匯入版.csv';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已匯出 Notion 格式 CSV');
+      showToast('已匯出最新 CSV 檔案');
     }
 
     async function generateBinderPng() {
-      showToast('正在繪製高清圖鑑長圖...');
+      const filtered = getFilteredRecords();
       const faceMap = new Map();
-      records.forEach((r) => {
-        const key = r['訂單名稱'] || '未命名';
+      filtered.forEach((r) => {
+        const key = r['訂單名稱'] || '未命名卡面';
         if (!faceMap.has(key)) faceMap.set(key, []);
         faceMap.get(key).push(r);
       });
-      const faces = Array.from(faceMap.entries());
+      const sortedFaces = Array.from(faceMap.entries()).sort(compareCardEntries);
+      if (sortedFaces.length === 0) {
+        showToast('目前沒有可匯出的卡面');
+        return;
+      }
+
+      showToast('正在繪製高解析度圖鑑長圖...');
 
       const cols = 5;
-      const pad = 48;
-      const gap = 24;
       const cardW = 190;
       const cardH = Math.round(cardW * (85 / 55));
-      const labelH = 44;
+      const gapX = 24;
+      const gapY = 56;
+      const padX = 48;
       const headerH = 110;
-      const rows = Math.max(1, Math.ceil(faces.length / cols));
-
-      const width = pad * 2 + cols * cardW + (cols - 1) * gap;
-      const height = headerH + pad + rows * (cardH + labelH + gap);
+      const padBottom = 56;
+      const rows = Math.ceil(sortedFaces.length / cols);
 
       const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      canvas.width = padX * 2 + cols * cardW + (cols - 1) * gapX;
+      canvas.height = headerH + rows * cardH + (rows - 1) * gapY + padBottom;
       const ctx = canvas.getContext('2d');
 
       // Background
       ctx.fillStyle = '#FAF8F5';
-      ctx.fillRect(0, 0, width, height);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Header
       ctx.fillStyle = '#1D1D1F';
-      ctx.font = '600 32px -apple-system, "PingFang TC", sans-serif';
-      ctx.fillText('特典小卡圖鑑 · Photocard Checklist', pad, 62);
+      ctx.font = '700 32px -apple-system, "PingFang TC", sans-serif';
+      ctx.fillText('特典小卡圖鑑 · Photocard Binder', padX, 56);
       ctx.fillStyle = '#6E6E73';
-      ctx.font = '400 16px -apple-system, "PingFang TC", sans-serif';
-      const ownedFaces = faces.filter(([, list]) => list.some((r) => r['付款狀態'] !== '未購入')).length;
-      ctx.fillText(`共 ${faces.length} 種卡面 · 已入手／在途 ${ownedFaces} 種 · 求收 ${faces.length - ownedFaces} 種`, pad, 92);
-
-      // Helper to load image safely
-      const loadImg = (url) =>
-        new Promise((resolve) => {
-          if (!url) return resolve(null);
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = url;
-        });
+      ctx.font = '500 16px -apple-system, "PingFang TC", sans-serif';
+      ctx.fillText(`共 ${sortedFaces.length} 種卡面 · 灰階標示為求收項目`, padX, 86);
 
       const roundRectPath = (x, y, w, h, r) => {
         ctx.beginPath();
@@ -1507,15 +1819,26 @@
         ctx.closePath();
       };
 
-      for (let i = 0; i < faces.length; i++) {
-        const [name, list] = faces[i];
+      const loadImg = (url) =>
+        new Promise((resolve) => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+
+      for (let i = 0; i < sortedFaces.length; i++) {
+        const [name, list] = sortedFaces[i];
         const col = i % cols;
         const row = Math.floor(i / cols);
-        const x = pad + col * (cardW + gap);
-        const y = headerH + row * (cardH + labelH + gap);
+        const x = padX + col * (cardW + gapX);
+        const y = headerH + row * (cardH + gapY);
+
         const unpurchased = list.every((r) => r['付款狀態'] === '未購入');
         const imgUrl = list.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
-        const img = await loadImg(imgUrl);
+        const img = await loadImg(getOptimizedImageUrl(imgUrl, 450));
 
         ctx.save();
         roundRectPath(x, y, cardW, cardH, 18);
@@ -1595,6 +1918,25 @@
       renderAll();
     });
 
+    document.getElementById('filterChannel').addEventListener('change', (e) => {
+      filterChannel = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterEvent').addEventListener('change', (e) => {
+      filterEvent = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      filterChannel = '';
+      filterEvent = '';
+      searchQuery = '';
+      quickFilter = null;
+      document.getElementById('searchInput').value = '';
+      renderAll();
+    });
+
     document.getElementById('btnToggleMask').addEventListener('click', () => {
       maskAmount = !maskAmount;
       renderAll();
@@ -1615,16 +1957,13 @@
       renderAll();
     });
 
-    // Popovers
-    const ratePopover = document.getElementById('ratePopover');
-    const cloudPopover = document.getElementById('cloudPopover');
-
+    // Notion Sync, Cloud Settings & Exchange Rate Popovers
     document.getElementById('btnSyncNotion').addEventListener('click', () => fetchFromNotion(true));
 
     document.getElementById('btnCloudSettings').addEventListener('click', (e) => {
       e.stopPropagation();
-      ratePopover.classList.add('hidden');
-      cloudPopover.classList.toggle('hidden');
+      document.getElementById('ratePopover').classList.add('hidden');
+      document.getElementById('cloudPopover').classList.toggle('hidden');
     });
 
     document.getElementById('btnSaveCloudConfig').addEventListener('click', () => {
@@ -1632,63 +1971,152 @@
       const uploadPreset = document.getElementById('inputCloudPreset').value.trim();
       localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify({ cloudName, uploadPreset }));
       updateCloudConfigUI();
-      cloudPopover.classList.add('hidden');
+      document.getElementById('cloudPopover').classList.add('hidden');
       showToast('已儲存 Cloudinary 圖床設定');
     });
 
     document.getElementById('btnRatePill').addEventListener('click', (e) => {
       e.stopPropagation();
-      cloudPopover.classList.add('hidden');
-      ratePopover.classList.toggle('hidden');
+      document.getElementById('cloudPopover').classList.add('hidden');
+      document.getElementById('ratePopover').classList.toggle('hidden');
     });
 
     document.getElementById('btnFetchLiveRate').addEventListener('click', () => fetchLiveRate(true));
+
     document.getElementById('btnSaveManualRate').addEventListener('click', () => {
       const val = Number(document.getElementById('inputManualRate').value);
-      if (val > 0) {
-        currentRate = val;
-        rateSource = '手動設定';
-        localStorage.setItem(RATE_STORAGE_KEY, String(currentRate));
-        updateRateUI();
-        ratePopover.classList.add('hidden');
-        showToast(`已套用匯率：1 CNY = ${currentRate.toFixed(2)} TWD`);
+      if (!val || val <= 0) {
+        showToast('請輸入大於 0 的有效匯率');
+        return;
       }
+      currentRate = val;
+      rateSource = '手動設定';
+      localStorage.setItem(RATE_STORAGE_KEY, String(currentRate));
+      updateRateUI();
+      document.getElementById('ratePopover').classList.add('hidden');
+      showToast(`已套用匯率：1 CNY = ${currentRate.toFixed(2)} TWD`);
     });
 
     document.addEventListener('click', (e) => {
-      if (!ratePopover.classList.contains('hidden') && !ratePopover.contains(e.target)) {
-        ratePopover.classList.add('hidden');
+      if (!e.target.closest('#cloudPopover') && !e.target.closest('#btnCloudSettings')) {
+        document.getElementById('cloudPopover').classList.add('hidden');
       }
-      if (!cloudPopover.classList.contains('hidden') && !cloudPopover.contains(e.target)) {
-        cloudPopover.classList.add('hidden');
+      if (!e.target.closest('#ratePopover') && !e.target.closest('#btnRatePill')) {
+        document.getElementById('ratePopover').classList.add('hidden');
       }
     });
 
     // Export & Add New
-    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
-    document.getElementById('btnMobileCsv').addEventListener('click', exportCsv);
     document.getElementById('btnExportPng').addEventListener('click', generateBinderPng);
     document.getElementById('btnMobilePng').addEventListener('click', generateBinderPng);
-    document.getElementById('btnClosePngModal').addEventListener('click', () => document.getElementById('pngModal').classList.add('hidden'));
-    document.getElementById('btnClosePngModal2').addEventListener('click', () => document.getElementById('pngModal').classList.add('hidden'));
-
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnMobileCsv').addEventListener('click', exportCsv);
     document.getElementById('btnAddNew').addEventListener('click', () => openDrawer(null, null));
+
+    // PNG Modal Close
+    document.getElementById('btnClosePngModal').addEventListener('click', () => {
+      document.getElementById('pngModal').classList.add('hidden');
+    });
+    document.getElementById('btnClosePngModal2').addEventListener('click', () => {
+      document.getElementById('pngModal').classList.add('hidden');
+    });
+
+    // Drawer Controls & CNY Auto-Conversion
     document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
     document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
     document.getElementById('btnSaveDrawer').addEventListener('click', saveDrawerForm);
-
-    // CNY Auto Convert
-    document.getElementById('fPriceCny').addEventListener('input', (e) => {
-      const cny = Number(e.target.value);
-      if (cny > 0) document.getElementById('fPrice').value = Math.round(cny * currentRate);
-    });
-    document.getElementById('fSecondPayCny').addEventListener('input', (e) => {
-      const cny = Number(e.target.value);
-      if (cny > 0) document.getElementById('fSecondPay').value = Math.round(cny * currentRate);
-    });
     document.getElementById('fQuickLink').addEventListener('input', updateQuickLinkBtnUI);
 
-    // Image Upload & Clipboard Paste
+    document.getElementById('fPriceCny').addEventListener('input', (e) => {
+      const cny = Number(e.target.value);
+      if (e.target.value !== '' && !Number.isNaN(cny) && cny >= 0) {
+        document.getElementById('fPrice').value = Math.round(cny * currentRate);
+      }
+    });
+
+    document.getElementById('fSecondPayCny').addEventListener('input', (e) => {
+      const cny = Number(e.target.value);
+      if (e.target.value !== '' && !Number.isNaN(cny) && cny >= 0) {
+        document.getElementById('fSecondPay').value = Math.round(cny * currentRate);
+      }
+    });
+
+    // Image Upload, Cropper & Clipboard Paste
+    const cropCanvasEl = document.getElementById('cropCanvas');
+    cropCanvasEl.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      cropCanvasEl.setPointerCapture(e.pointerId);
+    });
+    cropCanvasEl.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      const ratio = cropCanvasEl.width / cropCanvasEl.clientWidth;
+      cropState.offsetX += (e.clientX - cropState.lastX) * ratio;
+      cropState.offsetY += (e.clientY - cropState.lastY) * ratio;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      drawCropCanvas();
+    });
+    cropCanvasEl.addEventListener('pointerup', () => {
+      cropState.dragging = false;
+    });
+
+    document.getElementById('cropZoom').addEventListener('input', (e) => {
+      cropState.zoom = Number(e.target.value);
+      document.getElementById('cropZoomVal').textContent = `${cropState.zoom.toFixed(1)}x`;
+      drawCropCanvas();
+    });
+
+    document.getElementById('btnCropAutoTrim').addEventListener('click', () => {
+      if (!cropState.img) return;
+      cropState.trimmedCanvas = autoTrimSolidBorders(cropState.img);
+      cropState.source = cropState.trimmedCanvas;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      drawCropCanvas();
+      showToast('已自動去除四周純色邊框');
+    });
+
+    document.getElementById('btnCropReset').addEventListener('click', () => {
+      if (!cropState.img) return;
+      cropState.source = cropState.img;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      drawCropCanvas();
+    });
+
+    document.getElementById('btnCloseCropModal').addEventListener('click', closeCropModal);
+
+    document.getElementById('btnCropConfirm').addEventListener('click', () => {
+      if (!cropState.source) return;
+      const out = document.createElement('canvas');
+      out.width = cropCanvasEl.width;
+      out.height = cropCanvasEl.height;
+      out.getContext('2d').drawImage(cropCanvasEl, 0, 0);
+      closeCropModal();
+      uploadCanvasToCloud(out);
+    });
+
+    document.getElementById('btnCropSkip').addEventListener('click', () => {
+      if (!cropState.img) return;
+      const img = cropState.img;
+      const maxW = 700;
+      const scale = Math.min(1, maxW / img.width);
+      const out = document.createElement('canvas');
+      out.width = Math.round(img.width * scale);
+      out.height = Math.round(img.height * scale);
+      out.getContext('2d').drawImage(img, 0, 0, out.width, out.height);
+      closeCropModal();
+      uploadCanvasToCloud(out);
+    });
+
     document.getElementById('imageDropZone').addEventListener('click', () => document.getElementById('fileImgInput').click());
     document.getElementById('btnTriggerUpload').addEventListener('click', () => document.getElementById('fileImgInput').click());
     document.getElementById('fileImgInput').addEventListener('change', (e) => {
@@ -1757,7 +2185,7 @@
         selectedOrderIds.clear();
         document.getElementById('batchShippingSelect').value = '';
         document.getElementById('batchPaymentSelect').value = '';
-        if (!isNotionConnected) saveLocalRecords();
+        saveLocalRecords();
         renderAll();
         showToast(isNotionConnected ? `已同步批次更新 ${count} 筆 Notion 紀錄` : `已批次更新 ${count} 筆訂單狀態`);
       } catch (err) {
@@ -1794,7 +2222,7 @@
 
         records = records.filter((r) => r.id !== activeOrderId);
         selectedOrderIds.delete(activeOrderId);
-        if (!isNotionConnected) saveLocalRecords();
+        saveLocalRecords();
         renderAll();
         const remaining = records.filter((r) => r['訂單名稱'] === activeCardName);
         if (remaining.length > 0) {
