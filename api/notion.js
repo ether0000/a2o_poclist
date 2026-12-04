@@ -116,6 +116,7 @@ function parseNotionPage(page) {
     '同批次團序': readPropAsString(p['同批次團序']) || '單團',
     '活動／批次': readPropAsString(p['活動／批次']) || '一般特典',
     '發售時間': readPropAsString(p['發售時間']),
+    '截止日期': readPropAsString(p['截止日期']),
     '成員': readPropAsString(p['成員']),
     '小卡張數': qty === '' ? 0 : qty,
     '配置類型': readPropAsString(p['配置類型']) || '單卡',
@@ -330,7 +331,17 @@ export default async function handler(req, res) {
         });
       }
 
-      // 模式 B：單筆更新（含同卡面其他團的圖片同步）
+      // 模式 B：單筆快速更新狀態（一鍵推進物流／付款進度）
+      if (body.id && body.quickPatch && typeof body.quickPatch === 'object') {
+        const properties = buildNotionProperties(body.quickPatch, schemaProperties);
+        const updated = await notionFetch(`/pages/${body.id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ properties }),
+        });
+        return res.status(200).json({ record: parseNotionPage(updated) });
+      }
+
+      // 模式 C：單筆完整更新（含同卡面其他團的圖片同步）
       const { id, record, syncSiblingIds = [] } = body;
       if (!id || !record) {
         return res.status(400).json({ error: '缺少要更新的頁面 id 或資料內容' });
