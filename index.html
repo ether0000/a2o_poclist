@@ -254,6 +254,57 @@
 
       <!-- Mobile View Tabs -->
       <nav class="flex md:hidden items-center gap-6 border-t border-hairline" aria-label="行動版視圖切換">
+        <button type="button" data-view="binder" class="view-tab is-active py-2.5 text-xs font-semibold text-ink-primary">
+          圖鑑牆
+        </button>
+        <button type="button" data-view="tracker" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
+          進度追蹤
+        </button>
+        <button type="button" data-view="seller" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
+          團主對帳
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container (Proper Padding, Max-Width & Vertical Rhythm) -->
+  <main class="max-w-[1360px] mx-auto px-5 sm:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-24">
+    <!-- Asymmetric Editorial Summary Band (7/5 Split) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      <!-- Left Dual-Metric Ledger Card (7 cols) -->
+      <div class="lg:col-span-7 bg-surface rounded-2xl border border-hairline shadow-quiet-sm p-5 sm:p-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-5 sm:gap-7">
+        <!-- Total Cards Metric -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">總持有／在途小卡</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="statTotalCards" class="font-display text-4xl sm:text-[44px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">0</span>
+            <span class="text-sm font-medium text-ink-secondary">張</span>
+          </div>
+          <p id="statTotalOrdersSub" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">0 種卡面 · 0 筆跟團</p>
+        </div>
+
+        <!-- Crisp Hairline Divider -->
+        <div class="hidden sm:block w-px self-stretch bg-hairline"></div>
+        <div class="block sm:hidden h-px w-full bg-hairline"></div>
+
+        <!-- Net Spend Metric -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">個人淨花費 (TWD)</span>
+            <button id="btnToggleMask" type="button" class="btn-tactile w-7 h-7 rounded-lg hover:bg-soft-gray text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="顯示／隱藏金額">
+              <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </button>
+          </div>
+          <div id="statNetSpent" class="mt-2.5 font-display text-3xl sm:text-[36px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">NT$ 0</div>
+          <p id="statSpentBreakdown" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">總支出 $0 · 已收回 $0</p>
+        </div>
+      </div>
+
       <!-- Right Actionable Status Pair (5 cols: Strict 3-Color Opacity Tints) -->
       <div class="lg:col-span-5 grid grid-cols-2 gap-4">
         <!-- Neutral Ink Tint: Pending Attention -->
@@ -289,7 +340,7 @@
     </section>
 
     <!-- Sleek Hairline Filter Toolbar (Unboxed Editorial Strip) -->
-    <section class="border-y border-hairline py-3 flex flex-wrap items-center justify-between gap-2.5">
+    <section class="border-y border-hairline py-3.5 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
         <!-- Search -->
         <div class="relative flex-1 min-w-[180px] max-w-xs">
@@ -297,77 +348,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
           </svg>
           <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主或備註..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface border border-hairline text-xs text-ink-primary placeholder:text-ink-primary/40 focus:outline-none focus:border-accent" />
-        </div>
-          <div class="mt-2.5 flex items-baseline gap-2">
-            <span id="statTotalCards" class="font-display text-4xl sm:text-[44px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">0</span>
-            <span class="text-sm font-medium text-ink-secondary">張</span>
-          </div>
-          <p id="statTotalOrdersSub" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">0 種卡面 · 0 筆跟團</p>
-        </div>
-
-        <!-- Crisp Hairline Divider -->
-        <div class="hidden sm:block w-px self-stretch bg-hairline"></div>
-        <div class="block sm:hidden h-px w-full bg-hairline"></div>
-
-        <!-- Net Spend Metric -->
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">個人淨花費 (TWD)</span>
-            <button id="btnToggleMask" type="button" class="btn-tactile w-7 h-7 rounded-lg hover:bg-soft-gray text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="顯示／隱藏金額">
-              <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-            </button>
-          </div>
-          <div id="statNetSpent" class="mt-2.5 font-display text-3xl sm:text-[36px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">NT$ 0</div>
-          <p id="statSpentBreakdown" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">總支出 $0 · 已收回 $0</p>
-        </div>
-      </div>
-
-      <!-- Right Actionable Status Pair (5 cols: Flat Morandi Sand + Flat Morandi Sage) -->
-      <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-        <!-- Morandi Sand: Pending Attention -->
-        <button id="cardFilterPending" type="button" class="btn-tactile group text-left bg-warm-tint hover:bg-[#E7DCC7] rounded-2xl border border-[#E1D5BE] p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="text-xs font-semibold text-warm-ink">待付款／待報價</span>
-            <span id="badgeUrgentDeadline" class="text-[10px] px-2 py-0.5 rounded-full bg-surface/85 text-warm-ink font-semibold shrink-0">篩選</span>
-          </div>
-          <div class="mt-4">
-            <div class="flex items-baseline gap-1.5">
-              <span id="statPendingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-warm-ink tabular-nums">0</span>
-              <span class="text-xs font-medium text-warm-ink/80">筆</span>
-            </div>
-            <p id="statSecondPaySub" class="text-[11px] text-warm-ink/85 mt-2 leading-snug">另含 0 筆待二補</p>
-          </div>
-        </button>
-
-        <!-- Morandi Sage: In Transit / Arrived -->
-        <button id="cardFilterShipping" type="button" class="btn-tactile group text-left bg-blue-tint hover:bg-[#DCE7DE] rounded-2xl border border-[#D3E0D5] p-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between gap-2 w-full">
-            <span class="text-xs font-semibold text-blue-ink">集運／跨境／抵台</span>
-            <span class="text-[10px] px-2 py-0.5 rounded-full bg-surface/85 text-blue-ink font-semibold shrink-0">篩選</span>
-          </div>
-          <div class="mt-4">
-            <div class="flex items-baseline gap-1.5">
-              <span id="statShippingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-blue-ink tabular-nums">0</span>
-              <span class="text-xs font-medium text-blue-ink/80">筆</span>
-            </div>
-            <p id="statReceivedSub" class="text-[11px] text-blue-ink/85 mt-2 leading-snug">已收貨 0 筆</p>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- Sleek Hairline Filter Toolbar (Unboxed Editorial Strip) -->
-    <section class="border-y border-hairline py-3 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-        <!-- Search -->
-        <div class="relative flex-1 min-w-[180px] max-w-xs">
-          <svg class="w-3.5 h-3.5 text-ink-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
-          </svg>
-          <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主或備註..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface border border-hairline text-xs text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none focus:border-accent" />
         </div>
 
         <select id="filterChannel" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
