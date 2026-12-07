@@ -248,25 +248,61 @@
       </button>
     </section>
 
-    <!-- Search & Quick Filter Bar -->
-    <section class="flex flex-wrap items-center justify-between gap-3">
-      <div class="relative flex-1 min-w-[220px] max-w-md">
-        <svg class="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
-        </svg>
-        <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主、成員或備註..." class="w-full pl-10 pr-4 py-2 rounded-2xl bg-surface border border-hairline text-xs sm:text-sm text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none focus:border-accent shadow-apple-sm" />
+    <!-- Search & Multi-Dimensional Filter Bar -->
+    <section class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <svg class="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜尋卡面、活動／批次、通路、團主、成員或備註..." class="w-full pl-10 pr-4 py-2 rounded-2xl bg-surface border border-hairline text-xs sm:text-sm text-ink-primary placeholder:text-ink-secondary/70 focus:outline-none focus:border-accent shadow-apple-sm" />
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div id="activeFilterChip" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-tint text-blue-ink text-xs font-medium">
+            <span id="activeFilterLabel"></span>
+            <button id="btnClearFilter" type="button" class="hover:text-ink-primary">✕</button>
+          </div>
+          <button id="btnMobilePng" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-primary">
+            匯出 PNG
+          </button>
+          <button id="btnMobileCsv" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-primary">
+            CSV
+          </button>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <div id="activeFilterChip" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-tint text-blue-ink text-xs font-medium">
-          <span id="activeFilterLabel"></span>
-          <button id="btnClearFilter" type="button" class="hover:text-ink-primary">✕</button>
-        </div>
-        <button id="btnMobilePng" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-primary">
-          匯出 PNG
-        </button>
-        <button id="btnMobileCsv" type="button" class="sm:hidden px-3 py-1.5 rounded-full bg-surface border border-hairline text-xs font-medium text-ink-primary">
-          CSV
+      <!-- Filter Dropdowns -->
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="filterBatch" class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm">
+          <option value="">活動／批次：全部</option>
+        </select>
+        <select id="filterChannel" class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm">
+          <option value="">通路：全部</option>
+        </select>
+        <select id="filterMember" class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm">
+          <option value="">成員：全部</option>
+        </select>
+        <select id="filterPayment" class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm">
+          <option value="">付款狀態：全部</option>
+          <option value="未購入">未購入</option>
+          <option value="已跟團(待報價)">已跟團(待報價)</option>
+          <option value="待付款">待付款</option>
+          <option value="已付本體(待二補)">已付本體(待二補)</option>
+          <option value="已結清">已結清</option>
+        </select>
+        <select id="filterShipping" class="px-3 py-1.5 rounded-xl bg-surface border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent shadow-apple-sm">
+          <option value="">物流狀態：全部</option>
+          <option value="未購入">未購入</option>
+          <option value="未出貨">未出貨</option>
+          <option value="國際運輸中">國際運輸中</option>
+          <option value="已到貨(台灣)">已到貨(台灣)</option>
+          <option value="待寄出">待寄出</option>
+          <option value="已寄出待取貨">已寄出待取貨</option>
+          <option value="已收貨">已收貨</option>
+        </select>
+        <button id="btnResetAllFilters" type="button" class="hidden px-3 py-1.5 rounded-xl bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors">
+          重設篩選
         </button>
       </div>
     </section>
@@ -521,7 +557,7 @@
       <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold text-ink-primary">圖鑑長圖預覽</h3>
-          <p class="text-[11px] text-ink-secondary mt-0.5">每排 8 張自動補滿區塊，可切換語言後下載</p>
+          <p id="pngModalHint" class="text-[11px] text-ink-secondary mt-0.5">依「活動／批次」分類 · 每排 8 張自動補滿 · 可切換語系後下載</p>
         </div>
         <div class="flex items-center gap-2">
           <!-- Export Language Switcher -->
@@ -549,7 +585,7 @@
 
   <script>
     // =========================================================================
-    // 0. Deployment Config (部署前可填入你的 Cloudinary Cloud Name，或透過右上角齒輪設定)
+    // 0. Deployment Config
     // =========================================================================
     const APP_CONFIG = {
       API_ENDPOINT: '/api/notion',
@@ -561,7 +597,7 @@
     const RATE_STORAGE_KEY = 'photocard_cny_rate_v2';
 
     // =========================================================================
-    // 1. Preloaded Initial Data (33 records, clean titles)
+    // 1. Preloaded Initial Data
     // =========================================================================
     const INITIAL_DATA = [
       {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團1", "活動／批次": "一般特典", "成員": "SEEONE", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*1 / PB(隨機)1", "購買途徑": "J 團購", "本體價格": 335, "二補金額": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "1"},
@@ -608,6 +644,11 @@
     let currentView = 'binder'; // 'binder' | 'tracker' | 'seller'
     let quickFilter = null; // null | 'PENDING' | 'SHIPPING'
     let searchQuery = '';
+    let filterBatch = '';
+    let filterChannel = '';
+    let filterMember = '';
+    let filterPayment = '';
+    let filterShipping = '';
     let maskAmount = false;
     let currentRate = loadSavedRate();
     let rateSource = '預設';
@@ -811,11 +852,65 @@
       return ['國際運輸中', '已到貨(台灣)', '待寄出', '已寄出待取貨'].includes(r['物流狀態']);
     }
 
+    function populateFilterOptions() {
+      const batches = Array.from(new Set(records.map((r) => (r['活動／批次'] || '').trim() || '未分類')));
+      const channels = Array.from(new Set(records.map((r) => (r['通路'] || '').trim()).filter(Boolean)));
+      const members = Array.from(
+        new Set(
+          records.flatMap((r) =>
+            String(r['成員'] || '')
+              .split(/[,，]/)
+              .map((m) => m.trim())
+              .filter(Boolean)
+          )
+        )
+      );
+
+      const fillSelect = (id, label, items, currentVal) => {
+        const sel = document.getElementById(id);
+        const validVal = items.includes(currentVal) ? currentVal : '';
+        sel.innerHTML =
+          `<option value="">${escapeHtml(label)}：全部</option>` +
+          items.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        sel.value = validVal;
+        return validVal;
+      };
+
+      filterBatch = fillSelect('filterBatch', '活動／批次', batches, filterBatch);
+      filterChannel = fillSelect('filterChannel', '通路', channels, filterChannel);
+      filterMember = fillSelect('filterMember', '成員', members, filterMember);
+    }
+
+    function hasAnyActiveFilter() {
+      return Boolean(
+        quickFilter ||
+        searchQuery.trim() ||
+        filterBatch ||
+        filterChannel ||
+        filterMember ||
+        filterPayment ||
+        filterShipping
+      );
+    }
+
     function getFilteredRecords() {
       const q = searchQuery.trim().toLowerCase();
       return records.filter((r) => {
         if (quickFilter === 'PENDING' && !isPendingOrder(r)) return false;
         if (quickFilter === 'SHIPPING' && !isShippingOrder(r)) return false;
+
+        const batchVal = (r['活動／批次'] || '').trim() || '未分類';
+        if (filterBatch && batchVal !== filterBatch) return false;
+        if (filterChannel && (r['通路'] || '').trim() !== filterChannel) return false;
+        if (filterMember) {
+          const memberList = String(r['成員'] || '')
+            .split(/[,，]/)
+            .map((m) => m.trim());
+          if (!memberList.includes(filterMember)) return false;
+        }
+        if (filterPayment && r['付款狀態'] !== filterPayment) return false;
+        if (filterShipping && r['物流狀態'] !== filterShipping) return false;
+
         if (!q) return true;
         const hay = [
           r['訂單名稱'], r['通路'], r['活動／批次'], r['購買途徑'],
@@ -857,7 +952,7 @@
       document.getElementById('statShippingCount').textContent = shippingCount;
       document.getElementById('statReceivedSub').textContent = `已收貨 ${receivedCount} 筆`;
 
-      // Filter chip
+      // Quick filter chip & Reset button
       const chip = document.getElementById('activeFilterChip');
       const label = document.getElementById('activeFilterLabel');
       if (quickFilter === 'PENDING') {
@@ -868,6 +963,13 @@
         label.textContent = '篩選：運輸中／已抵台';
       } else {
         chip.classList.add('hidden');
+      }
+
+      const resetBtn = document.getElementById('btnResetAllFilters');
+      if (hasAnyActiveFilter()) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
       }
     }
 
@@ -891,54 +993,75 @@
         return;
       }
 
-      // Group by 訂單名稱 (card face)
-      const faceMap = new Map();
+      // 依「活動／批次」分類，同一批次內再依「訂單名稱」合併同卡面
+      const batchMap = new Map();
       filtered.forEach((r) => {
-        const key = r['訂單名稱'] || '未命名卡面';
-        if (!faceMap.has(key)) faceMap.set(key, []);
-        faceMap.get(key).push(r);
+        const batch = (r['活動／批次'] || '').trim() || '未分類';
+        const faceKey = r['訂單名稱'] || '未命名卡面';
+        if (!batchMap.has(batch)) batchMap.set(batch, new Map());
+        const faceMap = batchMap.get(batch);
+        if (!faceMap.has(faceKey)) faceMap.set(faceKey, []);
+        faceMap.get(faceKey).push(r);
       });
 
-      const cardsHtml = Array.from(faceMap.entries()).map(([faceName, groupList]) => {
-        const totalQty = groupList.reduce((s, r) => s + toNum(r['小卡張數']), 0);
-        const sharedImg = groupList.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
-        const allUnpurchased = groupList.every((r) => r['付款狀態'] === '未購入');
-        const hasPending = groupList.some(isPendingOrder);
-        const channel = groupList[0]['通路'] || '';
-        const groupBadge = groupList.length > 1 ? `共 ${groupList.length} 團` : '1 團';
+      const sectionsHtml = Array.from(batchMap.entries()).map(([batchName, faceMap]) => {
+        const faces = Array.from(faceMap.entries());
+        const cardsHtml = faces.map(([faceName, groupList]) => {
+          const totalQty = groupList.reduce((s, r) => s + toNum(r['小卡張數']), 0);
+          const sharedImg = groupList.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
+          const allUnpurchased = groupList.every((r) => r['付款狀態'] === '未購入');
+          const hasPending = groupList.some(isPendingOrder);
+          const channel = groupList[0]['通路'] || '';
+          const groupBadge = groupList.length > 1 ? `共 ${groupList.length} 團` : '1 團';
+
+          return `
+            <div data-face-name="${escapeHtml(faceName)}" class="binder-card group bg-surface rounded-3xl p-2.5 border border-hairline shadow-apple-sm hover:shadow-apple-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col">
+              <div class="relative w-full photocard-ratio rounded-2xl overflow-hidden card-placeholder-bg border border-hairline/70 flex items-center justify-center">
+                ${
+                  sharedImg
+                    ? `<img src="${escapeHtml(sharedImg)}" alt="${escapeHtml(faceName)}" class="w-full h-full object-cover" loading="lazy" />`
+                    : `<div class="text-center px-3">
+                        <div class="text-xs font-semibold tracking-wider text-blue-ink/70 uppercase">${escapeHtml(channel)}</div>
+                        <div class="text-[11px] font-medium text-ink-primary/80 mt-1 line-clamp-2">${escapeHtml(faceName)}</div>
+                        <div class="text-[10px] text-ink-secondary/70 mt-2">尚未上傳圖片</div>
+                      </div>`
+                }
+                <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md ${
+                  groupList.length > 1 ? 'bg-warm-tint/95 text-warm-ink' : 'bg-surface/85 text-ink-secondary'
+                } shadow-sm">
+                  ${groupBadge}
+                </div>
+                ${allUnpurchased ? `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warm-tint text-warm-ink">未購入</div>` : ''}
+                ${!allUnpurchased && hasPending ? `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warm-tint text-warm-ink">待處理</div>` : ''}
+              </div>
+              <div class="pt-2.5 px-1 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-xs sm:text-sm font-semibold text-ink-primary truncate">${escapeHtml(faceName)}</h3>
+                  <p class="text-[11px] text-ink-secondary truncate mt-0.5">${escapeHtml(groupList.map((g) => g['購買途徑'] || '待補團主').join('、'))}</p>
+                </div>
+                <span class="shrink-0 text-[11px] font-semibold text-blue-ink bg-blue-tint px-2 py-0.5 rounded-full">${totalQty}張</span>
+              </div>
+            </div>
+          `;
+        }).join('');
 
         return `
-          <div data-face-name="${escapeHtml(faceName)}" class="binder-card group bg-surface rounded-3xl p-2.5 border border-hairline shadow-apple-sm hover:shadow-apple-md hover:-translate-y-0.5 transition-all cursor-pointer flex flex-col">
-            <div class="relative w-full photocard-ratio rounded-2xl overflow-hidden card-placeholder-bg border border-hairline/70 flex items-center justify-center">
-              ${
-                sharedImg
-                  ? `<img src="${escapeHtml(sharedImg)}" alt="${escapeHtml(faceName)}" class="w-full h-full object-cover ${allUnpurchased ? 'grayscale opacity-70' : ''}" loading="lazy" />`
-                  : `<div class="text-center px-3">
-                      <div class="text-xs font-semibold tracking-wider text-blue-ink/70 uppercase">${escapeHtml(channel)}</div>
-                      <div class="text-[11px] font-medium text-ink-primary/80 mt-1 line-clamp-2">${escapeHtml(faceName)}</div>
-                      <div class="text-[10px] text-ink-secondary/70 mt-2">尚未上傳圖片</div>
-                    </div>`
-              }
-              <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold backdrop-blur-md ${
-                groupList.length > 1 ? 'bg-warm-tint/95 text-warm-ink' : 'bg-surface/85 text-ink-secondary'
-              } shadow-sm">
-                ${groupBadge}
+          <div class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-accent"></span>
+                <h2 class="text-sm font-semibold text-ink-primary">${escapeHtml(batchName)}</h2>
+                <span class="px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink text-[11px] font-medium">${faces.length} 種卡面</span>
               </div>
-              ${allUnpurchased ? `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warm-tint text-warm-ink">求收</div>` : ''}
-              ${!allUnpurchased && hasPending ? `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-warm-tint text-warm-ink">待處理</div>` : ''}
             </div>
-            <div class="pt-2.5 px-1 flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h3 class="text-xs sm:text-sm font-semibold text-ink-primary truncate">${escapeHtml(faceName)}</h3>
-                <p class="text-[11px] text-ink-secondary truncate mt-0.5">${escapeHtml(groupList.map((g) => g['購買途徑'] || '待補團主').join('、'))}</p>
-              </div>
-              <span class="shrink-0 text-[11px] font-semibold text-blue-ink bg-blue-tint px-2 py-0.5 rounded-full">${totalQty}張</span>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-3.5">
+              ${cardsHtml}
             </div>
           </div>
         `;
       }).join('');
 
-      container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4">${cardsHtml}</div>`;
+      container.innerHTML = `<div class="space-y-6">${sectionsHtml}</div>`;
 
       container.querySelectorAll('.binder-card').forEach((card) => {
         card.addEventListener('click', () => {
@@ -970,6 +1093,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="text-xs sm:text-sm font-semibold text-ink-primary truncate">${escapeHtml(r['訂單名稱'])}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-blue-tint/70 text-[10px] font-medium text-blue-ink">${escapeHtml(r['活動／批次'] || '一般特典')}</span>
                 ${r['同批次團序'] && r['同批次團序'] !== '單團' ? `<span class="px-1.5 py-0.5 rounded-md bg-soft-gray text-[10px] font-medium text-ink-secondary">${escapeHtml(r['同批次團序'])}</span>` : ''}
                 <span class="text-[11px] text-blue-ink font-medium">${toNum(r['小卡張數'])}張</span>
               </div>
@@ -1110,6 +1234,7 @@
     }
 
     function renderAll() {
+      populateFilterOptions();
       renderStats();
       const filtered = getFilteredRecords();
       if (currentView === 'binder') renderBinderView(filtered);
@@ -1431,7 +1556,7 @@
     }
 
     // =========================================================================
-    // 7. Export CSV & Export Binder PNG (8 per row, auto-pack, no grayscale, i18n)
+    // 7. Export CSV & Export Binder PNG (Group by 活動／批次, 8 per row, auto-pack, no grayscale, i18n)
     // =========================================================================
     function exportCsv() {
       const cols = [
@@ -1461,31 +1586,88 @@
         title: '特典小卡圖鑑 · Photocard Checklist',
         subtitle: (total, owned, unowned) => `共 ${total} 種卡面 · 已入手／在途 ${owned} 種 · 未購入 ${unowned} 種`,
         filename: '特典小卡圖鑑.png',
-        otherChannel: '其他',
+        uncategorized: '未分類',
         toast: '正在繪製繁體中文圖鑑...',
+        terms: {},
       },
       'zh-CN': {
         title: '特典小卡图鉴 · Photocard Checklist',
         subtitle: (total, owned, unowned) => `共 ${total} 种卡面 · 已入手／在途 ${owned} 种 · 未购入 ${unowned} 种`,
         filename: '特典小卡图鉴.png',
-        otherChannel: '其他',
+        uncategorized: '未分类',
         toast: '正在绘制简体中文图鉴...',
+        terms: {
+          '一般特典': '一般特典',
+          '簽售': '签售',
+          '幸運卡': '幸运卡',
+          '中文卡背': '中文卡背',
+          '京東': '京东',
+          '應援': '应援',
+          '打歌卡': '打歌卡',
+          '大屏': '大屏',
+          '未分類': '未分类',
+        },
       },
       en: {
         title: 'Photocard Binder · Collection Checklist',
         subtitle: (total, owned, unowned) => `${total} Cards Total · ${owned} Owned / In Transit · ${unowned} Wishlist`,
         filename: 'photocard-checklist.png',
-        otherChannel: 'Others',
+        uncategorized: 'Other',
         toast: 'Generating English checklist...',
+        terms: {
+          '一般特典': 'Regular POB',
+          '簽售': 'Fansign',
+          '幸運卡': 'Lucky Draw',
+          '中文卡背': 'CN Back',
+          '京東': 'JD',
+          '應援': 'Support',
+          '打歌卡': 'Broadcast',
+          '大屏': 'Big Screen',
+          '未分類': 'Other',
+          '版': ' Ver.',
+        },
       },
       ko: {
         title: '특전 포토카드 도감 · Photocard Checklist',
         subtitle: (total, owned, unowned) => `총 ${total}종 · 보유/배송중 ${owned}종 · 미보유 ${unowned}종`,
         filename: '포토카드_도감.png',
-        otherChannel: '기타',
+        uncategorized: '기타',
         toast: '한국어 도감 이미지를 생성 중...',
+        terms: {
+          '一般特典': '일반 특전',
+          '簽售': '팬싸',
+          '幸運卡': '럭드',
+          '中文卡背': '중문 뒷면',
+          '京東': '징둥',
+          '應援': '서포트',
+          '打歌卡': '공방포카',
+          '大屏': '전광판',
+          '未分類': '기타',
+          '版': '버전',
+        },
       },
     };
+
+    function translateExportText(text, lang) {
+      const str = String(text || '').trim();
+      const dict = PNG_I18N[lang]?.terms;
+      if (!str || !dict) return str;
+      let result = str;
+      for (const [zh, translated] of Object.entries(dict)) {
+        result = result.split(zh).join(translated);
+      }
+      return result;
+    }
+
+    function fitCanvasText(ctx, text, maxWidth) {
+      const str = String(text || '');
+      if (ctx.measureText(str).width <= maxWidth) return str;
+      let out = str;
+      while (out.length > 1 && ctx.measureText(out + '…').width > maxWidth) {
+        out = out.slice(0, -1);
+      }
+      return out + '…';
+    }
 
     function updatePngLangButtons() {
       document.querySelectorAll('.png-lang-btn').forEach((btn) => {
@@ -1502,29 +1684,37 @@
       }
       updatePngLangButtons();
       const t = PNG_I18N[currentExportLang];
+
+      const sourceRecords = getFilteredRecords();
+      if (sourceRecords.length === 0) {
+        showToast('目前篩選條件下沒有可匯出的小卡');
+        return;
+      }
+
       showToast(t.toast);
 
-      // 1. 依「訂單名稱」合併同卡面
-      const faceMap = new Map();
-      records.forEach((r) => {
-        const key = r['訂單名稱'] || '未命名';
-        if (!faceMap.has(key)) faceMap.set(key, []);
-        faceMap.get(key).push(r);
-      });
-      const faces = Array.from(faceMap.entries());
-
-      // 2. 依「通路」分組為區塊
+      // 1. 依「活動／批次」分類，同一批次內依「訂單名稱」合併同卡面
       const sectionMap = new Map();
-      faces.forEach((entry) => {
-        const channel = (entry[1][0]['通路'] || '').trim() || t.otherChannel;
-        if (!sectionMap.has(channel)) sectionMap.set(channel, []);
-        sectionMap.get(channel).push(entry);
+      sourceRecords.forEach((r) => {
+        const batch = (r['活動／批次'] || '').trim() || '未分類';
+        const faceKey = r['訂單名稱'] || '未命名';
+        if (!sectionMap.has(batch)) sectionMap.set(batch, new Map());
+        const faceMap = sectionMap.get(batch);
+        if (!faceMap.has(faceKey)) faceMap.set(faceKey, []);
+        faceMap.get(faceKey).push(r);
       });
 
-      // 3. 每排最多 8 張：單一區塊未滿 8 張時，自動將其他區塊補進同一排
+      const allFaces = [];
+      const sections = Array.from(sectionMap.entries()).map(([batch, faceMap]) => {
+        const items = Array.from(faceMap.entries());
+        items.forEach((entry) => allFaces.push(entry));
+        return [batch, items];
+      });
+
+      // 2. 每排最多 8 張：單一活動／批次區塊未滿 8 張時，自動將其他區塊補進同一排
       const cols = 8;
       const packedRows = [];
-      Array.from(sectionMap.entries()).forEach(([channel, items]) => {
+      sections.forEach(([batch, items]) => {
         for (let i = 0; i < items.length; i += cols) {
           const chunk = items.slice(i, i + cols);
           const len = chunk.length;
@@ -1534,7 +1724,7 @@
             packedRows.push(targetRow);
           }
           targetRow.blocks.push({
-            channel,
+            batch,
             items: chunk,
             startCol: targetRow.used,
           });
@@ -1542,7 +1732,7 @@
         }
       });
 
-      // 4. 計算畫布尺寸
+      // 3. 計算畫布尺寸
       const pad = 48;
       const gap = 20;
       const cardW = 160;
@@ -1574,8 +1764,8 @@
 
       ctx.fillStyle = '#6E6E73';
       ctx.font = `400 16px ${fontStack}`;
-      const ownedFaces = faces.filter(([, list]) => list.some((r) => r['付款狀態'] !== '未購入')).length;
-      ctx.fillText(t.subtitle(faces.length, ownedFaces, faces.length - ownedFaces), pad, 90);
+      const ownedFaces = allFaces.filter(([, list]) => list.some((r) => r['付款狀態'] !== '未購入')).length;
+      ctx.fillText(t.subtitle(allFaces.length, ownedFaces, allFaces.length - ownedFaces), pad, 90);
 
       const loadImg = (url) =>
         new Promise((resolve) => {
@@ -1598,7 +1788,7 @@
         ctx.closePath();
       };
 
-      // 5. 逐排繪製各區塊與小卡（完全原色，不做未收卡黑白區隔）
+      // 4. 逐排繪製各「活動／批次」區塊與小卡（完全原色，不做未收卡黑白區隔）
       for (let rIdx = 0; rIdx < packedRows.length; rIdx++) {
         const row = packedRows[rIdx];
         const rowY = headerH + rIdx * rowUnitH;
@@ -1606,6 +1796,7 @@
         for (const block of row.blocks) {
           const blockX = pad + block.startCol * (cardW + gap);
           const blockW = block.items.length * cardW + (block.items.length - 1) * gap;
+          const batchLabel = translateExportText(block.batch, currentExportLang) || t.uncategorized;
 
           // 區塊標題條
           roundRectPath(blockX, rowY, blockW, 24, 10);
@@ -1614,11 +1805,14 @@
           ctx.fillStyle = '#3B6280';
           ctx.font = `600 13px ${fontStack}`;
           ctx.textAlign = 'left';
-          ctx.fillText(`${block.channel} (${block.items.length})`, blockX + 10, rowY + 16);
+          const headerText = fitCanvasText(ctx, `${batchLabel} (${block.items.length})`, blockW - 20);
+          ctx.fillText(headerText, blockX + 10, rowY + 16);
 
           // 區塊內小卡
           for (let cIdx = 0; cIdx < block.items.length; cIdx++) {
             const [name, list] = block.items[cIdx];
+            const displayName = translateExportText(name, currentExportLang);
+            const displayChannel = translateExportText(list[0]['通路'] || '', currentExportLang);
             const x = pad + (block.startCol + cIdx) * (cardW + gap);
             const y = rowY + sectionHeaderH;
             const imgUrl = list.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
@@ -1643,9 +1837,9 @@
               ctx.fillStyle = '#3B6280';
               ctx.font = `600 16px ${fontStack}`;
               ctx.textAlign = 'center';
-              ctx.fillText(list[0]['通路'] || '', x + cardW / 2, y + cardH / 2 - 8);
+              ctx.fillText(fitCanvasText(ctx, displayChannel, cardW - 20), x + cardW / 2, y + cardH / 2 - 8);
               ctx.font = `500 13px ${fontStack}`;
-              ctx.fillText(name.slice(0, 11), x + cardW / 2, y + cardH / 2 + 16);
+              ctx.fillText(fitCanvasText(ctx, displayName, cardW - 20), x + cardW / 2, y + cardH / 2 + 16);
               ctx.textAlign = 'left';
             }
             ctx.restore();
@@ -1660,17 +1854,25 @@
             ctx.textAlign = 'left';
             ctx.fillStyle = '#1D1D1F';
             ctx.font = `600 13px ${fontStack}`;
-            ctx.fillText(name.slice(0, 12), x + 4, y + cardH + 22);
+            ctx.fillText(fitCanvasText(ctx, displayName, cardW - 8), x + 4, y + cardH + 22);
           }
         }
       }
 
-      const dataUrl = canvas.toDataURL('image/png');
-      document.getElementById('pngPreviewImg').src = dataUrl;
-      const downloadBtn = document.getElementById('btnDownloadPng');
-      downloadBtn.href = dataUrl;
-      downloadBtn.download = t.filename;
-      document.getElementById('pngModal').classList.remove('hidden');
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        document.getElementById('pngPreviewImg').src = dataUrl;
+        const downloadBtn = document.getElementById('btnDownloadPng');
+        downloadBtn.href = dataUrl;
+        downloadBtn.download = t.filename;
+        document.getElementById('pngModalHint').textContent = hasAnyActiveFilter()
+          ? '目前依篩選結果匯出 · 依「活動／批次」分類 · 每排 8 張自動補滿'
+          : '依「活動／批次」分類 · 每排 8 張自動補滿 · 可切換語系後下載';
+        document.getElementById('pngModal').classList.remove('hidden');
+      } catch (err) {
+        console.error('Canvas export error:', err);
+        showToast('部分外部圖片不支援跨網域匯出，建議改用 Cloudinary 圖床');
+      }
     }
 
     // =========================================================================
@@ -1691,6 +1893,45 @@
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterBatch').addEventListener('change', (e) => {
+      filterBatch = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterChannel').addEventListener('change', (e) => {
+      filterChannel = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterMember').addEventListener('change', (e) => {
+      filterMember = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterPayment').addEventListener('change', (e) => {
+      filterPayment = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterShipping').addEventListener('change', (e) => {
+      filterShipping = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btnResetAllFilters').addEventListener('click', () => {
+      quickFilter = null;
+      searchQuery = '';
+      filterBatch = '';
+      filterChannel = '';
+      filterMember = '';
+      filterPayment = '';
+      filterShipping = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterPayment').value = '';
+      document.getElementById('filterShipping').value = '';
       renderAll();
     });
 
