@@ -1,469 +1,2726 @@
-<!-- Desktop View Switcher (Underline Editorial Tabs) -->
-    <nav class="hidden md:flex items-center gap-7 h-full" aria-label="主要視圖">
-      <button type="button" data-view="binder" class="view-tab is-active h-full flex items-center text-[13px] font-semibold text-ink-primary">
-        圖鑑牆
-      </button>
-      <button type="button" data-view="tracker" class="view-tab h-full flex items-center text-[13px] font-medium text-ink-secondary hover:text-ink-primary">
-        進度追蹤
-      </button>
-      <button type="button" data-view="seller" class="view-tab h-full flex items-center text-[13px] font-medium text-ink-secondary hover:text-ink-primary">
-        團主對帳
-      </button>
-    </nav>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>特典小卡圖鑑 · Photocard Binder</title>
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
+  <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#FAF9F6',
+            surface: '#FFFFFF',
+            hairline: 'rgba(41, 37, 36, 0.10)',
+            'soft-gray': 'rgba(41, 37, 36, 0.05)',
+            accent: '#5F7A61',
+            'accent-hover': '#4F6751',
+            'blue-tint': 'rgba(95, 122, 97, 0.12)',
+            'blue-ink': '#5F7A61',
+            'warm-tint': 'rgba(41, 37, 36, 0.06)',
+            'warm-ink': '#292524',
+            'ink-primary': '#292524',
+            'ink-secondary': 'rgba(41, 37, 36, 0.60)',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"PingFang TC"', 'sans-serif'],
+            display: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            'quiet-sm': '0 1px 2px rgba(41, 37, 36, 0.04)',
+            'quiet-md': '0 10px 28px rgba(41, 37, 36, 0.07), 0 2px 6px rgba(41, 37, 36, 0.03)',
+            'quiet-lg': '0 24px 56px rgba(41, 37, 36, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-    <!-- Right Utility Controls -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
-      <!-- Cloudinary Settings -->
-      <div class="relative">
-        <button id="btnCloudSettings" type="button" class="btn-tactile w-8 h-8 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="圖床設定 (Cloudinary)">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
-          </svg>
-        </button>
-        <div id="cloudPopover" class="hidden absolute right-0 mt-2 w-72 bg-surface rounded-2xl border border-hairline shadow-quiet-md p-4 z-40 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-ink-primary">Cloudinary 圖床設定</span>
-            <span id="cloudStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-warm-tint text-warm-ink font-semibold">待填 Cloud Name</span>
+    body {
+      background-color: #FAF9F6;
+      color: #292524;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Architectural translucent header (flat color, zero gradients) */
+    .flat-nav {
+      background-color: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .flat-bar {
+      background-color: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Standard 55:85 photocard ratio */
+    .photocard-ratio {
+      aspect-ratio: 55 / 85;
+    }
+
+    /* Flat solid placeholder surfaces (strictly 3-color system, zero gradients) */
+    .card-placeholder-flat {
+      background-color: rgba(95, 122, 97, 0.10);
+    }
+
+    .card-placeholder-muted {
+      background-color: rgba(41, 37, 36, 0.06);
+    }
+
+    /* Restrained Taste-Skill micro-interactions */
+    .binder-card {
+      transition: transform 240ms var(--ease-out-quart), box-shadow 240ms var(--ease-out-quart), border-color 180ms ease;
+    }
+    .binder-card:hover {
+      transform: translateY(-2px);
+    }
+    .binder-card:hover .binder-card-img {
+      transform: scale(1.025);
+    }
+    .binder-card-img {
+      transition: transform 360ms var(--ease-out-quart), opacity 260ms ease;
+    }
+
+    .btn-tactile {
+      transition: transform 140ms var(--ease-out-quart), background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+    }
+    .btn-tactile:active {
+      transform: scale(0.97);
+    }
+
+    /* Editorial hairline underline tabs */
+    .view-tab {
+      position: relative;
+      transition: color 180ms ease;
+    }
+    .view-tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: #5F7A61;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 220ms var(--ease-out-quart);
+    }
+    .view-tab.is-active::after {
+      transform: scaleX(1);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-blue-tint selection:text-blue-ink">
+
+  <!-- Minimal Fixed Top Navigation (Equal Left/Right Edges) -->
+  <header class="sticky top-0 z-30 flat-nav border-b border-hairline">
+    <div class="max-w-[1360px] mx-auto px-5 sm:px-8">
+      <div class="h-14 sm:h-16 flex items-center justify-between gap-4">
+        <!-- Brand & Live Sync Indicator -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-baseline gap-2.5 min-w-0">
+            <h1 class="font-display text-[15px] sm:text-base font-bold tracking-tight text-ink-primary truncate">
+              特典小卡圖鑑
+            </h1>
+            <span class="hidden sm:inline font-mono text-[11px] text-ink-secondary tracking-wide uppercase">
+              Archive
+            </span>
           </div>
-          <div class="space-y-2.5">
-            <div>
-              <label class="block text-[11px] font-medium text-ink-secondary mb-1">Cloud Name</label>
-              <input id="inputCloudName" type="text" placeholder="例如：ahoeiry6" class="w-full px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-ink-secondary mb-1">Upload Preset (Unsigned)</label>
-              <input id="inputCloudPreset" type="text" placeholder="例如：bndzr0kv" class="w-full px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-            </div>
-          </div>
-          <button id="btnSaveCloudConfig" type="button" class="btn-tactile w-full px-3 py-2 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-white">
-            儲存圖床設定
+          <button id="btnSyncNotion" type="button" class="btn-tactile px-2.5 py-1 rounded-full bg-surface border border-hairline hover:border-ink-primary/25 text-[11px] font-medium text-ink-secondary flex items-center gap-1.5 shrink-0" title="點擊從 Notion 重新同步資料">
+            <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-ink-primary/35"></span>
+            <span id="syncStatusText">連線中...</span>
           </button>
         </div>
-      </div>
 
-      <!-- Exchange Rate -->
-      <div class="relative">
-        <button id="btnRatePill" type="button" class="btn-tactile h-8 px-2.5 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary flex items-center gap-1.5 font-mono tabular-nums">
-          <span class="text-[10px] text-ink-secondary">CNY</span>
-          <span id="ratePillValue" class="font-semibold text-blue-ink">4.50</span>
-        </button>
-        <div id="ratePopover" class="hidden absolute right-0 mt-2 w-64 bg-surface rounded-2xl border border-hairline shadow-quiet-md p-4 z-40 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-ink-primary">人民幣匯率設定</span>
-            <span id="rateSourceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink font-semibold">預設</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-ink-secondary shrink-0 font-mono">1 CNY =</span>
-            <input id="inputManualRate" type="number" step="0.01" min="0.1" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
-            <span class="text-xs text-ink-secondary shrink-0 font-mono">TWD</span>
-          </div>
-          <div class="flex gap-2">
-            <button id="btnFetchLiveRate" type="button" class="btn-tactile flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-soft-gray hover:bg-hairline text-ink-primary">
-              抓取即時
+        <!-- Desktop View Switcher (Underline Editorial Tabs) -->
+        <nav class="hidden md:flex items-center gap-7 h-full" aria-label="主要視圖">
+          <button type="button" data-view="binder" class="view-tab is-active h-full flex items-center text-[13px] font-semibold text-ink-primary">
+            圖鑑牆
+          </button>
+          <button type="button" data-view="tracker" class="view-tab h-full flex items-center text-[13px] font-medium text-ink-secondary hover:text-ink-primary">
+            進度追蹤
+          </button>
+          <button type="button" data-view="seller" class="view-tab h-full flex items-center text-[13px] font-medium text-ink-secondary hover:text-ink-primary">
+            團主對帳
+          </button>
+        </nav>
+
+        <!-- Right Utility Controls (Cleanly Grouped) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 relative">
+          <!-- Cloudinary Settings -->
+          <div class="relative">
+            <button id="btnCloudSettings" type="button" class="btn-tactile w-8 h-8 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="圖床設定 (Cloudinary)">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+              </svg>
             </button>
-            <button id="btnSaveManualRate" type="button" class="btn-tactile flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-white">
-              套用
+            <div id="cloudPopover" class="hidden absolute right-0 mt-2 w-72 bg-surface rounded-2xl border border-hairline shadow-quiet-md p-4 z-40 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-ink-primary">Cloudinary 圖床設定</span>
+                <span id="cloudStatusBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-warm-tint text-warm-ink font-semibold">待填 Cloud Name</span>
+              </div>
+              <div class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-medium text-ink-secondary mb-1">Cloud Name</label>
+                  <input id="inputCloudName" type="text" placeholder="請貼上 Cloudinary Cloud Name" class="w-full px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-medium text-ink-secondary mb-1">Upload Preset (Unsigned)</label>
+                  <input id="inputCloudPreset" type="text" placeholder="例如：bndzr0kv" class="w-full px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+                </div>
+              </div>
+              <button id="btnSaveCloudConfig" type="button" class="btn-tactile w-full px-3 py-2 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-white">
+                儲存圖床設定
+              </button>
+            </div>
+          </div>
+
+          <!-- Exchange Rate -->
+          <div class="relative">
+            <button id="btnRatePill" type="button" class="btn-tactile h-8 px-2.5 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary flex items-center gap-1.5 font-mono tabular-nums">
+              <span class="text-[10px] text-ink-secondary">CNY</span>
+              <span id="ratePillValue" class="font-semibold text-blue-ink">4.50</span>
+            </button>
+            <div id="ratePopover" class="hidden absolute right-0 mt-2 w-64 bg-surface rounded-2xl border border-hairline shadow-quiet-md p-4 z-40 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-ink-primary">人民幣匯率設定</span>
+                <span id="rateSourceBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink font-semibold">預設</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-ink-secondary shrink-0 font-mono">1 CNY =</span>
+                <input id="inputManualRate" type="number" step="0.01" min="0.1" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+                <span class="text-xs text-ink-secondary shrink-0 font-mono">TWD</span>
+              </div>
+              <div class="flex gap-2">
+                <button id="btnFetchLiveRate" type="button" class="btn-tactile flex-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-soft-gray hover:bg-hairline text-ink-primary">
+                  抓取即時
+                </button>
+                <button id="btnSaveManualRate" type="button" class="btn-tactile flex-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-accent hover:bg-accent-hover text-white">
+                  套用
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="hidden lg:block w-px h-4 bg-hairline mx-0.5"></div>
+
+          <!-- Export Actions -->
+          <button id="btnExportPng" type="button" class="btn-tactile hidden lg:inline-flex items-center h-8 px-3 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary">
+            匯出圖鑑 PNG
+          </button>
+          <button id="btnExportCsv" type="button" class="btn-tactile hidden lg:inline-flex items-center h-8 px-3 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary">
+            匯出 CSV
+          </button>
+          <button id="btnAddNew" type="button" class="btn-tactile h-8 px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-quiet-sm flex items-center gap-1">
+            <span>＋</span>
+            <span class="hidden sm:inline">新增跟團</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile View Tabs -->
+      <nav class="flex md:hidden items-center gap-6 border-t border-hairline" aria-label="行動版視圖切換">
+        <button type="button" data-view="binder" class="view-tab is-active py-2.5 text-xs font-semibold text-ink-primary">
+          圖鑑牆
+        </button>
+        <button type="button" data-view="tracker" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
+          進度追蹤
+        </button>
+        <button type="button" data-view="seller" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
+          團主對帳
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container (Proper Padding, Max-Width & Vertical Rhythm) -->
+  <main class="max-w-[1360px] mx-auto px-5 sm:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 pb-24">
+    <!-- Asymmetric Editorial Summary Band (7/5 Split) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+      <!-- Left Dual-Metric Ledger Card (7 cols) -->
+      <div class="lg:col-span-7 bg-surface rounded-2xl border border-hairline shadow-quiet-sm p-5 sm:p-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-5 sm:gap-7">
+        <!-- Total Cards Metric -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">總持有／在途小卡</span>
+          </div>
+          <div class="mt-2.5 flex items-baseline gap-2">
+            <span id="statTotalCards" class="font-display text-4xl sm:text-[44px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">0</span>
+            <span class="text-sm font-medium text-ink-secondary">張</span>
+          </div>
+          <p id="statTotalOrdersSub" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">0 種卡面 · 0 筆跟團</p>
+        </div>
+
+        <!-- Crisp Hairline Divider -->
+        <div class="hidden sm:block w-px self-stretch bg-hairline"></div>
+        <div class="block sm:hidden h-px w-full bg-hairline"></div>
+
+        <!-- Net Spend Metric -->
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">個人淨花費 (TWD)</span>
+            <button id="btnToggleMask" type="button" class="btn-tactile w-7 h-7 rounded-lg hover:bg-soft-gray text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="顯示／隱藏金額">
+              <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
             </button>
           </div>
+          <div id="statNetSpent" class="mt-2.5 font-display text-3xl sm:text-[36px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">NT$ 0</div>
+          <p id="statSpentBreakdown" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">總支出 $0 · 已收回 $0</p>
         </div>
       </div>
 
-      <div class="hidden lg:block w-px h-4 bg-hairline mx-0.5"></div>
+      <!-- Right Actionable Status Pair (5 cols: Strict 3-Color Opacity Tints) -->
+      <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+        <!-- Neutral Ink Tint: Pending Attention -->
+        <button id="cardFilterPending" type="button" class="btn-tactile group text-left bg-warm-tint hover:bg-ink-primary/10 rounded-2xl border border-hairline p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-xs font-semibold text-warm-ink">待付款／待報價</span>
+            <span id="badgeUrgentDeadline" class="text-[10px] px-2 py-0.5 rounded-full bg-surface text-warm-ink font-semibold shrink-0">篩選</span>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-1.5">
+              <span id="statPendingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-warm-ink tabular-nums">0</span>
+              <span class="text-xs font-medium text-ink-secondary">筆</span>
+            </div>
+            <p id="statSecondPaySub" class="text-[11px] text-ink-secondary mt-2 leading-snug">另含 0 筆待二補</p>
+          </div>
+        </button>
 
-      <!-- Export Actions -->
-      <button id="btnExportPng" type="button" class="btn-tactile hidden lg:inline-flex items-center h-8 px-3 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary">
-        匯出圖鑑 PNG
-      </button>
-      <button id="btnExportCsv" type="button" class="btn-tactile hidden lg:inline-flex items-center h-8 px-3 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-primary">
-        匯出 CSV
-      </button>
-      <button id="btnAddNew" type="button" class="btn-tactile h-8 px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-quiet-sm flex items-center gap-1">
-        <span>＋</span>
-        <span class="hidden sm:inline">新增跟團</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Mobile View Tabs -->
-  <nav class="flex md:hidden items-center gap-6 border-t border-hairline" aria-label="行動版視圖切換">
-    <button type="button" data-view="binder" class="view-tab is-active py-2.5 text-xs font-semibold text-ink-primary">
-      圖鑑牆
-    </button>
-    <button type="button" data-view="tracker" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
-      進度追蹤
-    </button>
-    <button type="button" data-view="seller" class="view-tab py-2.5 text-xs font-medium text-ink-secondary">
-      團主對帳
-    </button>
-  </nav>
-</div>
-    <!-- Crisp Hairline Divider -->
-    <div class="hidden sm:block w-px self-stretch bg-hairline"></div>
-    <div class="block sm:hidden h-px w-full bg-hairline"></div>
-
-    <!-- Net Spend Metric -->
-    <div class="flex-1 min-w-0">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">個人淨花費 (TWD)</span>
-        <button id="btnToggleMask" type="button" class="btn-tactile w-7 h-7 rounded-lg hover:bg-soft-gray text-ink-secondary hover:text-ink-primary flex items-center justify-center" title="顯示／隱藏金額">
-          <svg id="iconEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-          </svg>
+        <!-- Accent Tint: In Transit / Arrived -->
+        <button id="cardFilterShipping" type="button" class="btn-tactile group text-left bg-blue-tint hover:bg-accent/20 rounded-2xl border border-accent/20 p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-xs font-semibold text-blue-ink">集運／跨境／抵台</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-surface text-blue-ink font-semibold shrink-0">篩選</span>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-baseline gap-1.5">
+              <span id="statShippingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-blue-ink tabular-nums">0</span>
+              <span class="text-xs font-medium text-blue-ink/80">筆</span>
+            </div>
+            <p id="statReceivedSub" class="text-[11px] text-blue-ink/85 mt-2 leading-snug">已收貨 0 筆</p>
+          </div>
         </button>
       </div>
-      <div id="statNetSpent" class="mt-2.5 font-display text-3xl sm:text-[36px] leading-none font-bold tracking-tight text-ink-primary tabular-nums">NT$ 0</div>
-      <p id="statSpentBreakdown" class="font-mono text-[11px] text-ink-secondary mt-3 tabular-nums">總支出 $0 · 已收回 $0</p>
-    </div>
-  </div>
+    </section>
 
-  <!-- Right Actionable Status Pair (5 cols: Strict 3-Color Opacity Tints) -->
-  <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-    <!-- Neutral Ink Tint: Pending Attention -->
-    <button id="cardFilterPending" type="button" class="btn-tactile group text-left bg-warm-tint hover:bg-ink-primary/10 rounded-2xl border border-hairline p-5 flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-2 w-full">
-        <span class="text-xs font-semibold text-warm-ink">待付款／待報價</span>
-        <span id="badgeUrgentDeadline" class="text-[10px] px-2 py-0.5 rounded-full bg-surface text-warm-ink font-semibold shrink-0">篩選</span>
-      </div>
-      <div class="mt-4">
-        <div class="flex items-baseline gap-1.5">
-          <span id="statPendingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-warm-ink tabular-nums">0</span>
-          <span class="text-xs font-medium text-ink-secondary">筆</span>
+    <!-- Sleek Hairline Filter Toolbar (Unboxed Editorial Strip) -->
+    <section class="border-y border-hairline py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
+        <!-- Search -->
+        <div class="relative flex-1 min-w-[180px] max-w-xs">
+          <svg class="w-3.5 h-3.5 text-ink-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
+          </svg>
+          <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主或備註..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface border border-hairline text-xs text-ink-primary placeholder:text-ink-primary/40 focus:outline-none focus:border-accent" />
         </div>
-        <p id="statSecondPaySub" class="text-[11px] text-ink-secondary mt-2 leading-snug">另含 0 筆待二補</p>
-      </div>
-    </button>
 
-    <!-- Accent Tint: In Transit / Arrived -->
-    <button id="cardFilterShipping" type="button" class="btn-tactile group text-left bg-blue-tint hover:bg-accent/20 rounded-2xl border border-accent/20 p-5 flex flex-col justify-between">
-      <div class="flex items-center justify-between gap-2 w-full">
-        <span class="text-xs font-semibold text-blue-ink">集運／跨境／抵台</span>
-        <span class="text-[10px] px-2 py-0.5 rounded-full bg-surface text-blue-ink font-semibold shrink-0">篩選</span>
-      </div>
-      <div class="mt-4">
-        <div class="flex items-baseline gap-1.5">
-          <span id="statShippingCount" class="font-display text-3xl sm:text-[38px] leading-none font-bold text-blue-ink tabular-nums">0</span>
-          <span class="text-xs font-medium text-blue-ink/80">筆</span>
-        </div>
-        <p id="statReceivedSub" class="text-[11px] text-blue-ink/85 mt-2 leading-snug">已收貨 0 筆</p>
-      </div>
-    </button>
-  </div>
-</section>
-
-<!-- Sleek Hairline Filter Toolbar (100% Dynamic from Notion Records) -->
-<section class="border-y border-hairline py-3.5 flex flex-wrap items-center justify-between gap-2.5">
-  <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-    <!-- Search -->
-    <div class="relative flex-1 min-w-[180px] max-w-xs">
-      <svg class="w-3.5 h-3.5 text-ink-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14z"/>
-      </svg>
-      <input id="searchInput" type="text" placeholder="搜尋卡面、通路、團主或備註..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-surface border border-hairline text-xs text-ink-primary placeholder:text-ink-primary/40 focus:outline-none focus:border-accent" />
-    </div>
-
-    <select id="filterChannel" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
-      <option value="">所有通路</option>
-    </select>
-
-    <select id="filterEvent" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
-      <option value="">所有活動／批次</option>
-    </select>
-
-    <select id="filterMember" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
-      <option value="">所有成員</option>
-    </select>
-
-    <select id="filterOwnership" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
-      <option value="">所有歸屬</option>
-    </select>
-
-    <button id="btnToggleMissingImg" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-secondary flex items-center gap-1.5">
-      <span id="missingImgDot" class="w-1.5 h-1.5 rounded-full bg-ink-primary/30"></span>
-      <span>只看未出圖</span>
-    </button>
-
-    <button id="btnResetFilters" type="button" class="hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary">
-      清除篩選
-    </button>
-  </div>
-
-  <div class="flex items-center gap-2">
-    <div id="activeFilterChip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-tint text-blue-ink text-xs font-semibold">
-      <span id="activeFilterLabel"></span>
-      <button id="btnClearFilter" type="button" class="hover:opacity-70 font-bold">✕</button>
-    </div>
-    <button id="btnMobilePng" type="button" class="lg:hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary">
-      匯出 PNG
-    </button>
-    <button id="btnMobileCsv" type="button" class="lg:hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary">
-      CSV
-    </button>
-  </div>
-</section>
-
-<!-- Main Dynamic View Container -->
-<section id="viewContainer"></section>
-<!-- Group Switcher Tabs -->
-<div id="drawerTabsContainer" class="px-6 py-2.5 bg-canvas border-b border-hairline flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
-
-<!-- Drawer Body -->
-<div class="flex-1 overflow-y-auto divide-y divide-hairline">
-  <!-- Section 1: Shared Photocard Image -->
-  <div class="px-6 py-5 space-y-3">
-    <div class="flex items-center justify-between">
-      <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">小卡圖片 · 同卡面共用</span>
-      <select id="fImageStatus" class="px-2.5 py-1 rounded-lg bg-canvas border border-hairline text-[11px] font-medium text-ink-primary focus:outline-none focus:border-accent">
-        <option value="未出圖">未出圖</option>
-        <option value="預覽圖">預覽圖</option>
-        <option value="實拍圖">實拍圖</option>
-      </select>
-    </div>
-
-    <div class="flex items-center gap-4">
-      <div id="imageDropZone" class="w-24 photocard-ratio rounded-xl overflow-hidden border border-dashed border-accent/60 card-placeholder-flat flex flex-col items-center justify-center cursor-pointer relative shrink-0">
-        <img id="drawerImgPreview" src="" alt="小卡預覽" class="hidden w-full h-full object-cover" />
-        <div id="drawerImgPlaceholder" class="text-center px-2">
-          <div class="text-lg font-medium text-blue-ink leading-none">+</div>
-          <div class="text-[10px] font-medium text-blue-ink/80 leading-tight mt-1">點擊或貼上</div>
-        </div>
-        <input id="fileImgInput" type="file" accept="image/*" class="hidden" />
-      </div>
-
-      <div class="flex-1 space-y-2.5 text-xs text-ink-secondary">
-        <p class="leading-relaxed">開啟此面板時可直接按 <kbd class="px-1.5 py-0.5 rounded bg-soft-gray border border-hairline text-ink-primary text-[10px] font-mono font-semibold">Ctrl+V</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-soft-gray border border-hairline text-ink-primary text-[10px] font-mono font-semibold">Cmd+V</kbd> 貼上截圖，系統會開啟 55:85 自動裁切視窗。</p>
-        <div class="flex items-center gap-2">
-          <button id="btnTriggerUpload" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-blue-tint hover:bg-accent/20 text-blue-ink font-semibold text-[11px]">
-            選擇圖片
-          </button>
-          <button id="btnRemoveImage" type="button" class="hidden btn-tactile px-3 py-1.5 rounded-lg bg-soft-gray text-ink-secondary font-medium text-[11px] hover:text-ink-primary">
-            移除圖片
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Section 2: Core Info -->
-  <div class="px-6 py-5 space-y-3.5">
-    <div class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">基本資訊</div>
-    <div class="grid grid-cols-2 gap-3">
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">訂單名稱（圖鑑卡面標題）*</label>
-        <input id="fTitle" type="text" placeholder="例如：MP 簽售、JU（選好通路與活動可自動帶入）" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">通路 *</label>
-        <select id="fChannelSelect" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></select>
-        <input id="fChannelCustom" type="text" placeholder="輸入新通路名稱..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg bg-blue-tint border border-accent/40 text-xs text-blue-ink focus:outline-none" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">活動／批次</label>
-        <select id="fBatchSelect" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></select>
-        <input id="fBatchCustom" type="text" placeholder="輸入新活動／批次..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg bg-blue-tint border border-accent/40 text-xs text-blue-ink focus:outline-none" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">發售時間（同卡面共用）</label>
-        <input id="fReleaseDate" type="date" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">同批次團序</label>
-        <select id="fGroupOrder" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
-          <option value="單團">單團</option>
-          <option value="團1">團1</option>
-          <option value="團2">團2</option>
-          <option value="團3">團3</option>
-          <option value="團4">團4</option>
-          <option value="團5">團5</option>
+        <select id="filterChannel" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
+          <option value="">所有通路</option>
         </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">購買途徑（團主）</label>
-        <input id="fSeller" type="text" placeholder="例如：pei團購、J 團購" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">小卡張數</label>
-        <input id="fQty" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
-      </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1.5">成員（點擊膠囊複選）</label>
-        <div id="fMemberPills" class="flex flex-wrap gap-1.5 mb-2"></div>
-        <div class="flex gap-1.5">
-          <input id="fMemberCustom" type="text" placeholder="輸入新成員名稱（如 MINA）..." class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-          <button id="btnAddMemberTag" type="button" class="btn-tactile shrink-0 px-3 py-1.5 rounded-lg bg-blue-tint text-blue-ink text-[11px] font-semibold">＋ 加入</button>
-        </div>
-        <input id="fMembers" type="hidden" value="SEEONE" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">配置類型</label>
-        <select id="fConfigType" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
-          <option value="單卡">單卡</option>
-          <option value="Carabiner">Carabiner</option>
-          <option value="PB 專輯">PB 專輯</option>
-          <option value="電子專">電子專</option>
-          <option value="應援">應援</option>
+
+        <select id="filterEvent" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
+          <option value="">所有活動</option>
         </select>
-      </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">歸屬狀態</label>
-        <select id="fOwnership" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+
+        <select id="filterMember" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
+          <option value="">所有成員</option>
+        </select>
+
+        <select id="filterOwnership" class="px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary focus:outline-none focus:border-accent cursor-pointer">
+          <option value="">所有歸屬</option>
           <option value="自留">自留</option>
           <option value="自留(含幫買/出物)">自留(含幫買/出物)</option>
           <option value="幫朋友買">幫朋友買</option>
           <option value="換卡／出物中">換卡／出物中</option>
           <option value="已出物">已出物</option>
         </select>
+
+        <button id="btnToggleMissingImg" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-secondary flex items-center gap-1.5">
+          <span id="missingImgDot" class="w-1.5 h-1.5 rounded-full bg-ink-primary/30"></span>
+          <span>只看未出圖</span>
+        </button>
+
+        <button id="btnResetFilters" type="button" class="hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary">
+          清除篩選
+        </button>
       </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">版本／品項明細</label>
-        <input id="fDetails" type="text" placeholder="例如：指定SEEONE 2a+b / PB(黑+白)2" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+
+      <div class="flex items-center gap-2">
+        <div id="activeFilterChip" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-tint text-blue-ink text-xs font-semibold">
+          <span id="activeFilterLabel"></span>
+          <button id="btnClearFilter" type="button" class="hover:opacity-70 font-bold">✕</button>
+        </div>
+        <button id="btnMobilePng" type="button" class="lg:hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary">
+          匯出 PNG
+        </button>
+        <button id="btnMobileCsv" type="button" class="lg:hidden btn-tactile px-2.5 py-1.5 rounded-lg bg-surface border border-hairline text-xs font-medium text-ink-primary">
+          CSV
+        </button>
       </div>
+    </section>
+
+    <!-- Main Dynamic View Container -->
+    <section id="viewContainer"></section>
+  </main>
+
+  <!-- Floating Batch Action Bar (Seller View) -->
+  <div id="batchActionBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-2xl flat-bar border border-hairline rounded-2xl shadow-quiet-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span id="batchCountBadge" class="px-2.5 py-1 rounded-full bg-blue-tint text-blue-ink text-xs font-semibold font-mono tabular-nums">已選 0 筆</span>
+      <button id="btnClearBatch" type="button" class="text-xs font-medium text-ink-secondary hover:text-ink-primary">取消選取</button>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <select id="batchShippingSelect" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+        <option value="">物流狀態不變</option>
+        <optgroup label="韓／陸賣家與集運段">
+          <option value="待出貨(韓/陸)">待出貨(韓/陸)</option>
+          <option value="運送中(韓/陸)">運送中(韓/陸)</option>
+          <option value="已抵集運倉">已抵集運倉</option>
+          <option value="跨境運送中">跨境運送中</option>
+        </optgroup>
+        <optgroup label="台灣分貨與寄送段">
+          <option value="已抵台(待分貨)">已抵台(待分貨)</option>
+          <option value="台灣待寄出">台灣待寄出</option>
+          <option value="台灣運送中">台灣運送中</option>
+          <option value="已收貨">已收貨</option>
+        </optgroup>
+      </select>
+      <select id="batchPaymentSelect" class="px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+        <option value="">付款狀態不變</option>
+        <option value="待付款">待付款</option>
+        <option value="已付本體(待二補)">已付本體(待二補)</option>
+        <option value="已結清">已結清</option>
+      </select>
+      <button id="btnApplyBatch" type="button" class="btn-tactile px-4 py-1.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold">
+        一鍵套用
+      </button>
     </div>
   </div>
 
-  <!-- Section 3: Pricing & CNY Converter -->
-  <div class="px-6 py-5 space-y-3.5">
-    <div class="flex items-center justify-between">
-      <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">金額與人民幣換算</span>
-      <span id="drawerRateHint" class="font-mono text-[11px] font-semibold text-blue-ink bg-blue-tint px-2 py-0.5 rounded-md tabular-nums">1 CNY = 4.50 TWD</span>
+  <!-- Slide-Over Detail Drawer (De-nested Editorial Sections) -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 z-40 bg-ink-primary/25 backdrop-blur-[2px]"></div>
+  <aside id="detailDrawer" class="hidden fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-surface border-l border-hairline shadow-quiet-lg flex flex-col overflow-hidden">
+    <!-- Drawer Header -->
+    <div class="px-6 py-4 bg-surface border-b border-hairline flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="drawerTitle" class="font-display text-base font-bold text-ink-primary truncate">編輯跟團資料</h2>
+        <p id="drawerSubtitle" class="text-[11px] text-ink-secondary mt-0.5">點擊下方標籤切換同卡面不同團主</p>
+      </div>
+      <button id="btnCloseDrawer" type="button" class="btn-tactile w-8 h-8 rounded-lg bg-soft-gray hover:bg-hairline text-ink-secondary hover:text-ink-primary flex items-center justify-center font-medium">
+        ✕
+      </button>
     </div>
 
-    <div class="grid grid-cols-2 gap-3">
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">本體價格 (TWD)</label>
-        <input id="fPrice" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+    <!-- Group Switcher Tabs -->
+    <div id="drawerTabsContainer" class="px-6 py-2.5 bg-canvas border-b border-hairline flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+
+    <!-- Drawer Body -->
+    <div class="flex-1 overflow-y-auto divide-y divide-hairline">
+      <!-- Section 1: Shared Photocard Image -->
+      <div class="px-6 py-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">小卡圖片 · 同卡面共用</span>
+          <select id="fImageStatus" class="px-2.5 py-1 rounded-lg bg-canvas border border-hairline text-[11px] font-medium text-ink-primary focus:outline-none focus:border-accent">
+            <option value="未出圖">未出圖</option>
+            <option value="預覽圖">預覽圖</option>
+            <option value="實拍圖">實拍圖</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div id="imageDropZone" class="w-24 photocard-ratio rounded-xl overflow-hidden border border-dashed border-accent/60 card-placeholder-flat flex flex-col items-center justify-center cursor-pointer relative shrink-0">
+            <img id="drawerImgPreview" src="" alt="小卡預覽" class="hidden w-full h-full object-cover" />
+            <div id="drawerImgPlaceholder" class="text-center px-2">
+              <div class="text-lg font-medium text-blue-ink leading-none">+</div>
+              <div class="text-[10px] font-medium text-blue-ink/80 leading-tight mt-1">點擊或貼上</div>
+            </div>
+            <input id="fileImgInput" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <div class="flex-1 space-y-2.5 text-xs text-ink-secondary">
+            <p class="leading-relaxed">開啟此面板時直接按 <kbd class="px-1.5 py-0.5 rounded bg-soft-gray border border-hairline text-ink-primary text-[10px] font-mono font-semibold">Ctrl+V</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-soft-gray border border-hairline text-ink-primary text-[10px] font-mono font-semibold">Cmd+V</kbd> 貼上截圖，系統會開啟 55:85 自動裁切視窗。</p>
+            <div class="flex items-center gap-2">
+              <button id="btnTriggerUpload" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-blue-tint hover:bg-accent/20 text-blue-ink font-semibold text-[11px]">
+                選擇圖片
+              </button>
+              <button id="btnRemoveImage" type="button" class="hidden btn-tactile px-3 py-1.5 rounded-lg bg-soft-gray text-ink-secondary font-medium text-[11px] hover:text-ink-primary">
+                移除圖片
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">本體原價 (CNY · 永久記錄)</label>
-        <input id="fPriceCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-lg bg-blue-tint border border-transparent text-xs text-blue-ink placeholder:text-blue-ink/60 font-mono tabular-nums focus:outline-none focus:border-accent" />
+
+      <!-- Section 2: Core Info -->
+      <div class="px-6 py-5 space-y-3.5">
+        <div class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">基本資訊</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">訂單名稱（圖鑑卡面標題）*</label>
+            <input id="fTitle" type="text" placeholder="例如：MP 簽售、JU（選好通路與活動可自動帶入）" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">通路 *</label>
+            <select id="fChannelSelect" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></select>
+            <input id="fChannelCustom" type="text" placeholder="輸入新通路名稱..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg bg-blue-tint border border-accent/40 text-xs text-blue-ink focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">活動／批次</label>
+            <select id="fBatchSelect" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></select>
+            <input id="fBatchCustom" type="text" placeholder="輸入新活動／批次..." class="hidden mt-1.5 w-full px-3 py-1.5 rounded-lg bg-blue-tint border border-accent/40 text-xs text-blue-ink focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">發售時間（同卡面共用）</label>
+            <input id="fReleaseDate" type="date" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">同批次團序</label>
+            <select id="fGroupOrder" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+              <option value="單團">單團</option>
+              <option value="團1">團1</option>
+              <option value="團2">團2</option>
+              <option value="團3">團3</option>
+              <option value="團4">團4</option>
+              <option value="團5">團5</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">購買途徑（團主）</label>
+            <input id="fSeller" type="text" placeholder="例如：pei團購、J 團購" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">小卡張數</label>
+            <input id="fQty" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1.5">成員（點擊膠囊複選）</label>
+            <div id="fMemberPills" class="flex flex-wrap gap-1.5 mb-2"></div>
+            <div class="flex gap-1.5">
+              <input id="fMemberCustom" type="text" placeholder="輸入新成員名稱（如 MINA）..." class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+              <button id="btnAddMemberTag" type="button" class="btn-tactile shrink-0 px-3 py-1.5 rounded-lg bg-blue-tint text-blue-ink text-[11px] font-semibold">＋ 加入</button>
+            </div>
+            <input id="fMembers" type="hidden" value="SEEONE" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">配置類型</label>
+            <select id="fConfigType" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+              <option value="單卡">單卡</option>
+              <option value="Carabiner">Carabiner</option>
+              <option value="PB 專輯">PB 專輯</option>
+              <option value="電子專">電子專</option>
+              <option value="應援">應援</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">歸屬狀態</label>
+            <select id="fOwnership" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+              <option value="自留">自留</option>
+              <option value="自留(含幫買/出物)">自留(含幫買/出物)</option>
+              <option value="幫朋友買">幫朋友買</option>
+              <option value="換卡／出物中">換卡／出物中</option>
+              <option value="已出物">已出物</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">版本／品項明細</label>
+            <input id="fDetails" type="text" placeholder="例如：指定SEEONE 2a+b / PB(黑+白)2" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </div>
+        </div>
       </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">二補金額 (TWD)</label>
-        <input id="fSecondPay" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+
+      <!-- Section 3: Pricing & CNY Converter -->
+      <div class="px-6 py-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">金額與人民幣換算</span>
+          <span id="drawerRateHint" class="font-mono text-[11px] font-semibold text-blue-ink bg-blue-tint px-2 py-0.5 rounded-md tabular-nums">1 CNY = 4.50 TWD</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">本體價格 (TWD)</label>
+            <input id="fPrice" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">本體原價 (CNY · 永久記錄)</label>
+            <input id="fPriceCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-lg bg-blue-tint border border-transparent text-xs text-blue-ink placeholder:text-blue-ink/60 font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">二補金額 (TWD)</label>
+            <input id="fSecondPay" type="number" min="0" placeholder="台幣金額" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">二補原價 (CNY · 永久記錄)</label>
+            <input id="fSecondPayCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-lg bg-blue-tint border border-transparent text-xs text-blue-ink placeholder:text-blue-ink/60 font-mono tabular-nums focus:outline-none focus:border-accent" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">已收回金額 (TWD · 幫買分擔／出物款項，自淨花費扣除)</label>
+            <input id="fRecovered" type="number" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg bg-warm-tint border border-transparent text-xs text-warm-ink placeholder:text-ink-primary/40 font-mono tabular-nums focus:outline-none focus:border-ink-primary/30" />
+          </div>
+        </div>
       </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">二補原價 (CNY · 永久記錄)</label>
-        <input id="fSecondPayCny" type="number" step="0.01" min="0" placeholder="¥ CNY 自動換算" class="w-full px-3 py-2 rounded-lg bg-blue-tint border border-transparent text-xs text-blue-ink placeholder:text-blue-ink/60 font-mono tabular-nums focus:outline-none focus:border-accent" />
-      </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">已收回金額 (TWD · 幫買分擔／出物款項，自淨花費扣除)</label>
-        <input id="fRecovered" type="number" min="0" placeholder="0" class="w-full px-3 py-2 rounded-lg bg-warm-tint border border-transparent text-xs text-warm-ink placeholder:text-ink-primary/40 font-mono tabular-nums focus:outline-none focus:border-ink-primary/30" />
+
+      <!-- Section 4: Status & Quick Link -->
+      <div class="px-6 py-5 space-y-3.5">
+        <div class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">進度與快速連結</div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">付款狀態</label>
+            <select id="fPaymentStatus" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+              <option value="未購入">未購入</option>
+              <option value="已跟團(待報價)">已跟團(待報價)</option>
+              <option value="待付款">待付款</option>
+              <option value="已付本體(待二補)">已付本體(待二補)</option>
+              <option value="已結清">已結清</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">物流狀態（韓／陸 → 集運 → 台灣）</label>
+            <select id="fShippingStatus" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
+              <option value="未購入">未購入</option>
+              <optgroup label="韓／陸賣家與集運段">
+                <option value="待出貨(韓/陸)">待出貨(韓/陸)</option>
+                <option value="運送中(韓/陸)">運送中(韓/陸)</option>
+                <option value="已抵集運倉">已抵集運倉</option>
+                <option value="跨境運送中">跨境運送中</option>
+              </optgroup>
+              <optgroup label="台灣分貨與寄送段">
+                <option value="已抵台(待分貨)">已抵台(待分貨)</option>
+                <option value="台灣待寄出">台灣待寄出</option>
+                <option value="台灣運送中">台灣運送中</option>
+                <option value="已收貨">已收貨</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">待付款／二補截止日期（到期前 3 天自動提醒）</label>
+            <div class="flex items-center gap-2">
+              <input id="fDeadline" type="date" class="flex-1 px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
+              <button id="btnClearDeadline" type="button" class="btn-tactile px-3 py-2 rounded-lg bg-soft-gray hover:bg-hairline text-[11px] font-medium text-ink-secondary">清除</button>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">快速連結（賣貨便／對帳表單／團主公告）</label>
+            <div class="flex gap-2">
+              <input id="fQuickLink" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+              <a id="btnOpenQuickLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 px-3 py-2 rounded-lg bg-blue-tint text-blue-ink text-xs font-semibold items-center">
+                開啟 ↗
+              </a>
+            </div>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">備註</label>
+            <textarea id="fNotes" rows="2" placeholder="記錄分擔明細、賣貨便單號或特殊事項..." class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></textarea>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Section 4: Status & Quick Link -->
-  <div class="px-6 py-5 space-y-3.5">
-    <div class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">進度與快速連結</div>
-    <div class="grid grid-cols-2 gap-3">
+    <!-- Drawer Footer -->
+    <div class="px-6 py-3.5 bg-canvas border-t border-hairline flex items-center justify-between gap-3">
       <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">付款狀態</label>
-        <select id="fPaymentStatus" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
-          <option value="未購入">未購入</option>
-          <option value="已跟團(待報價)">已跟團(待報價)</option>
-          <option value="待付款">待付款</option>
-          <option value="已付本體(待二補)">已付本體(待二補)</option>
-          <option value="已結清">已結清</option>
-        </select>
+        <button id="btnDeleteTrigger" type="button" class="text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors">
+          刪除本團
+        </button>
+        <div id="deleteConfirmBox" class="hidden flex items-center gap-2">
+          <span class="text-xs text-ink-primary font-semibold">確定刪除？</span>
+          <button id="btnConfirmDelete" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-ink-primary hover:opacity-90 text-canvas text-xs font-semibold">確認</button>
+          <button id="btnCancelDelete" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-soft-gray text-ink-secondary text-xs">取消</button>
+        </div>
       </div>
-      <div>
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">物流狀態（韓／陸 → 集運 → 台灣）</label>
-        <select id="fShippingStatus" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent">
-          <option value="未購入">未購入</option>
-          <optgroup label="韓／陸賣家與集運段">
-            <option value="待出貨(韓/陸)">待出貨(韓/陸)</option>
-            <option value="運送中(韓/陸)">運送中(韓/陸)</option>
-            <option value="已抵集運倉">已抵集運倉</option>
-            <option value="跨境運送中">跨境運送中</option>
-          </optgroup>
-          <optgroup label="台灣分貨與寄送段">
-            <option value="已抵台(待分貨)">已抵台(待分貨)</option>
-            <option value="台灣待寄出">台灣待寄出</option>
-            <option value="台灣運送中">台灣運送中</option>
-            <option value="已收貨">已收貨</option>
-          </optgroup>
-        </select>
-      </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">待付款／二補截止日期（到期前 3 天自動提醒）</label>
+      <button id="btnSaveDrawer" type="button" class="btn-tactile px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-quiet-sm">
+        儲存變更
+      </button>
+    </div>
+  </aside>
+
+  <!-- PNG Preview Modal -->
+  <div id="pngModal" class="hidden fixed inset-0 z-50 bg-ink-primary/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface rounded-3xl border border-hairline shadow-apple-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold text-ink-primary">圖鑑長圖預覽</h3>
+          <p class="text-[11px] text-ink-secondary mt-0.5">每排 8 張自動補滿區塊，可切換語言後下載</p>
+        </div>
         <div class="flex items-center gap-2">
-          <input id="fDeadline" type="date" class="flex-1 px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary font-mono tabular-nums focus:outline-none focus:border-accent" />
-          <button id="btnClearDeadline" type="button" class="btn-tactile px-3 py-2 rounded-lg bg-soft-gray hover:bg-hairline text-[11px] font-medium text-ink-secondary">清除</button>
+          <!-- Export Language Switcher -->
+          <div id="pngLangSwitcher" class="inline-flex p-0.5 rounded-xl bg-soft-gray border border-hairline">
+            <button type="button" data-lang="zh-TW" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all bg-surface text-ink-primary shadow-apple-sm">繁體中文</button>
+            <button type="button" data-lang="zh-CN" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">简体中文</button>
+            <button type="button" data-lang="en" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">English</button>
+            <button type="button" data-lang="ko" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">한국어</button>
+          </div>
+          <button id="btnClosePngModal" type="button" class="w-8 h-8 rounded-full bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
         </div>
       </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">快速連結（賣貨便／對帳表單／團主公告）</label>
-        <div class="flex gap-2">
-          <input id="fQuickLink" type="url" placeholder="https://..." class="flex-1 px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
-          <a id="btnOpenQuickLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 px-3 py-2 rounded-lg bg-blue-tint text-blue-ink text-xs font-semibold items-center">
-            開啟 ↗
-          </a>
+      <div class="flex-1 overflow-auto p-4 bg-canvas flex justify-center">
+        <img id="pngPreviewImg" src="" alt="圖鑑長圖預覽" class="max-w-full h-auto rounded-2xl shadow-apple-md border border-hairline" />
+      </div>
+      <div class="px-5 py-3.5 border-t border-hairline flex justify-end gap-2">
+        <button id="btnClosePngModal2" type="button" class="px-4 py-2 rounded-xl bg-soft-gray text-xs font-medium text-ink-primary">關閉</button>
+        <a id="btnDownloadPng" download="特典小卡圖鑑.png" class="px-4 py-2 rounded-xl bg-accent hover:bg-accent-hover text-white text-xs font-semibold">下載 PNG 圖鑑</a>
+      </div>
+    </div>
+  </div>
+  <!-- 55:85 Photocard Auto-Crop Modal -->
+  <div id="cropModal" class="hidden fixed inset-0 z-[55] bg-ink-primary/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface rounded-2xl border border-hairline shadow-quiet-lg max-w-md w-full overflow-hidden flex flex-col">
+      <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-ink-primary">小卡自動裁切（55:85 標準比例）</h3>
+          <p class="text-[11px] text-ink-secondary mt-0.5">拖曳圖片對齊位置，或點擊自動去白／黑邊</p>
+        </div>
+        <button id="btnCloseCropModal" type="button" class="btn-tactile w-8 h-8 rounded-lg bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
+      </div>
+
+      <div class="p-5 bg-canvas flex flex-col items-center gap-4">
+        <div class="relative rounded-xl overflow-hidden border border-accent bg-soft-gray select-none touch-none cursor-grab active:cursor-grabbing" style="width: 242px; height: 374px;">
+          <canvas id="cropCanvas" width="550" height="850" class="w-full h-full block"></canvas>
+          <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-25">
+            <div class="border-r border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-r border-b border-white"></div>
+            <div class="border-b border-white"></div>
+            <div class="border-r border-white"></div>
+            <div class="border-r border-white"></div>
+            <div></div>
+          </div>
+        </div>
+
+        <div class="w-full space-y-2.5">
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] font-medium text-ink-secondary shrink-0">縮放</span>
+            <input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-[#5F7A61]" />
+            <span id="cropZoomVal" class="font-mono text-[11px] font-semibold text-ink-primary w-10 text-right tabular-nums">1.0x</span>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <button id="btnCropAutoTrim" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-blue-tint hover:bg-accent/20 text-blue-ink text-[11px] font-semibold">
+              自動去白／黑邊
+            </button>
+            <button id="btnCropReset" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-soft-gray hover:bg-hairline text-ink-secondary text-[11px] font-medium">
+              重設居中
+            </button>
+          </div>
         </div>
       </div>
-      <div class="col-span-2">
-        <label class="block text-[11px] font-medium text-ink-secondary mb-1">備註</label>
-        <textarea id="fNotes" rows="2" placeholder="記錄分擔明細、賣貨便單號或特殊事項..." class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></textarea>
-      </div>
-    </div>
-  </div>
-</div>
 
-<!-- Drawer Footer -->
-<div class="px-6 py-3.5 bg-canvas border-t border-hairline flex items-center justify-between gap-3">
-  <div>
-    <button id="btnDeleteTrigger" type="button" class="text-xs font-medium text-ink-secondary hover:text-ink-primary transition-colors">
-      刪除本團
-    </button>
-    <div id="deleteConfirmBox" class="hidden flex items-center gap-2">
-      <span class="text-xs text-ink-primary font-semibold">確定刪除？</span>
-      <button id="btnConfirmDelete" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-ink-primary hover:opacity-90 text-canvas text-xs font-semibold">確認</button>
-      <button id="btnCancelDelete" type="button" class="btn-tactile px-2.5 py-1 rounded-lg bg-soft-gray text-ink-secondary text-xs">取消</button>
-    </div>
-  </div>
-  <button id="btnSaveDrawer" type="button" class="btn-tactile px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold shadow-quiet-sm">
-    儲存變更
-  </button>
-</div>
-  <div class="p-5 bg-canvas flex flex-col items-center gap-4">
-    <div class="relative rounded-xl overflow-hidden border border-accent bg-soft-gray select-none touch-none cursor-grab active:cursor-grabbing" style="width: 242px; height: 374px;">
-      <canvas id="cropCanvas" width="550" height="850" class="w-full h-full block"></canvas>
-      <div class="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 opacity-25">
-        <div class="border-r border-b border-white"></div>
-        <div class="border-r border-b border-white"></div>
-        <div class="border-b border-white"></div>
-        <div class="border-r border-b border-white"></div>
-        <div class="border-r border-b border-white"></div>
-        <div class="border-b border-white"></div>
-        <div class="border-r border-white"></div>
-        <div class="border-r border-white"></div>
-        <div></div>
-      </div>
-    </div>
-
-    <div class="w-full space-y-2.5">
-      <div class="flex items-center gap-3">
-        <span class="text-[11px] font-medium text-ink-secondary shrink-0">縮放</span>
-        <input id="cropZoom" type="range" min="1" max="3" step="0.02" value="1" class="flex-1 accent-[#5F7A61]" />
-        <span id="cropZoomVal" class="font-mono text-[11px] font-semibold text-ink-primary w-10 text-right tabular-nums">1.0x</span>
-      </div>
-      <div class="flex items-center justify-center gap-2">
-        <button id="btnCropAutoTrim" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-blue-tint hover:bg-accent/20 text-blue-ink text-[11px] font-semibold">
-          自動去白／黑邊
+      <div class="px-6 py-3.5 border-t border-hairline flex items-center justify-between gap-2">
+        <button id="btnCropSkip" type="button" class="btn-tactile px-3.5 py-2 rounded-lg bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary">
+          不裁切直接上傳
         </button>
-        <button id="btnCropReset" type="button" class="btn-tactile px-3 py-1.5 rounded-lg bg-soft-gray hover:bg-hairline text-ink-secondary text-[11px] font-medium">
-          重設居中
+        <button id="btnCropConfirm" type="button" class="btn-tactile px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold">
+          確認裁切並上傳
         </button>
       </div>
     </div>
   </div>
 
-  <div class="px-6 py-3.5 border-t border-hairline flex items-center justify-between gap-2">
-    <button id="btnCropSkip" type="button" class="btn-tactile px-3.5 py-2 rounded-lg bg-soft-gray hover:bg-hairline text-xs font-medium text-ink-secondary">
-      不裁切直接上傳
-    </button>
-    <button id="btnCropConfirm" type="button" class="btn-tactile px-5 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold">
-      確認裁切並上傳
-    </button>
-  </div>
-</div>
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-ink-primary text-white text-xs font-medium shadow-quiet-md"></div>
+
+  <script>
+    // =========================================================================
+    // 0. Deployment Config
+    // =========================================================================
+    const APP_CONFIG = {
+      API_ENDPOINT: '/api/notion',
+      CLOUDINARY_CLOUD_NAME: 'ahoeiry6',
+      CLOUDINARY_UPLOAD_PRESET: 'bndzr0kv',
+    };
+    const CLOUD_STORAGE_KEY = 'photocard_cloudinary_cfg_v1';
+    const STORAGE_KEY = 'photocard_tracker_v2';
+    const RATE_STORAGE_KEY = 'photocard_cny_rate_v2';
+
+    // =========================================================================
+    // 1. Preloaded Initial Data (Fallback for Preview / Offline Mode)
+    // =========================================================================
+    const INITIAL_DATA = [
+      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團1", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*1 / PB(隨機)1", "購買途徑": "J 團購", "本體價格": 335, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "1"},
+      {"訂單名稱": "MS 簽售", "通路": "MS", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "J 團購", "本體價格": 830, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "2"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團1", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE, MOON", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE*2 / PB(黑+白)2", "購買途徑": "找人自購(艾肯)", "本體價格": 814, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "多JU MOON 一組", "id": "3"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團2", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "找人自購(艾肯)", "本體價格": 284, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "4"},
+      {"訂單名稱": "MS", "通路": "MS", "同批次團序": "團2", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE, SORA", "小卡張數": 3, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 3a+b / PB(黑+白)+(隨機)3", "購買途徑": "舟團購", "本體價格": 1235, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "指定SORA3a+b(分給三個人)(白版)", "id": "5"},
+      {"訂單名稱": "MP", "通路": "MP", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "舟團購", "本體價格": 800, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "6"},
+      {"訂單名稱": "AM", "通路": "AM", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "PB 專輯", "版本／品項明細": "指定SEEONE 2a+b / PB(黑+白)2", "購買途徑": "找人自購(星河集美)", "本體價格": 804, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "7"},
+      {"訂單名稱": "AM 幸運卡", "通路": "AM", "同批次團序": "單團", "活動／批次": "幸運卡", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "J 團購", "本體價格": 265, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "8"},
+      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團1", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "FB社團", "本體價格": 150, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "9"},
+      {"訂單名稱": "AM 簽售", "通路": "AM", "同批次團序": "團2", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*2", "購買途徑": "J 團購", "本體價格": 550, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "10"},
+      {"訂單名稱": "MNET A版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "A版", "發售時間": "", "成員": "SEEONE, SORA, HANSUNG", "小卡張數": 1, "配置類型": "PB 專輯", "版本／品項明細": "SEEONE / PB(隨機)1", "購買途徑": "得咪團購", "本體價格": 490, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留(含幫買/出物)", "快速連結": "", "備註": "SORA+HANSUNG(SORA已出)", "id": "11"},
+      {"訂單名稱": "打歌卡 1.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "1.0", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小海團購", "本體價格": 1200, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "12"},
+      {"訂單名稱": "打歌卡 2.0", "通路": "打歌卡", "同批次團序": "單團", "活動／批次": "2.0", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "小紅書(寄韓國)", "本體價格": 1500, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "13"},
+      {"訂單名稱": "OY 幸運卡", "通路": "OY", "同批次團序": "單團", "活動／批次": "幸運卡", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE", "購買途徑": "脆", "本體價格": 508, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已結清", "物流狀態": "待寄出", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "14"},
+      {"訂單名稱": "京東 中文卡背", "通路": "京東", "同批次團序": "單團", "活動／批次": "中文卡背", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 383, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "15"},
+      {"訂單名稱": "KKT", "通路": "KKT", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "16"},
+      {"訂單名稱": "MUS", "通路": "MUS", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "daja vu團購", "本體價格": 292, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "17"},
+      {"訂單名稱": "JU", "通路": "JU", "同批次團序": "團3", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "指定SEEONE*1", "購買途徑": "小海團購", "本體價格": 350, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "18"},
+      {"訂單名稱": "應援 大屏", "通路": "應援", "同批次團序": "單團", "活動／批次": "大屏", "發售時間": "", "成員": "SEEONE", "小卡張數": 0, "配置類型": "應援", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": 1050, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "已到貨(台灣)", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "19"},
+      {"訂單名稱": "WM", "通路": "WM", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE a+b", "購買途徑": "鹹魚", "本體價格": 525, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "國際運輸中", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "20"},
+      {"訂單名稱": "NEMOZ", "通路": "NEMOZ", "同批次團序": "單團", "活動／批次": "一般特典", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "披薩團購", "本體價格": 355, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "21"},
+      {"訂單名稱": "MNET B版", "通路": "MNET", "同批次團序": "單團", "活動／批次": "B版", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "Carabiner", "版本／品項明細": "SEEONE", "購買途徑": "", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "22"},
+      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團1", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "23"},
+      {"訂單名稱": "MNET 2.0簽售", "通路": "MNET", "同批次團序": "單團", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "24"},
+      {"訂單名稱": "MA 簽售", "通路": "MA", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 2, "配置類型": "單卡", "版本／品項明細": "SEEONE*2", "購買途徑": "pei團購", "本體價格": 323, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "25"},
+      {"訂單名稱": "WM 1.0簽售", "通路": "WM", "同批次團序": "單團", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 147, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "26"},
+      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團1", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": 128, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "27"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團1", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "pei團購", "本體價格": 152, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "28"},
+      {"訂單名稱": "JU 簽售", "通路": "JU", "同批次團序": "單團", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 133, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "未購入", "物流狀態": "未購入", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "29"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團2", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "嗚哩團購", "本體價格": 150, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已付本體(待二補)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "30"},
+      {"訂單名稱": "MP 簽售", "通路": "MP", "同批次團序": "團3", "活動／批次": "簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "^_^團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "31"},
+      {"訂單名稱": "MNET 1.0簽售", "通路": "MNET", "同批次團序": "團2", "活動／批次": "1.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "有事@團購", "本體價格": "", "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "已跟團(待報價)", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "32"},
+      {"訂單名稱": "WM 2.0簽售", "通路": "WM", "同批次團序": "團2", "活動／批次": "2.0簽售", "發售時間": "", "成員": "SEEONE", "小卡張數": 1, "配置類型": "單卡", "版本／品項明細": "SEEONE*1", "購買途徑": "", "本體價格": 132, "本體價格(CNY)": "", "二補金額": "", "二補金額(CNY)": "", "已收回金額": "", "付款狀態": "待付款", "物流狀態": "未出貨", "小卡圖片 URL": "", "圖片狀態": "未出圖", "歸屬狀態": "自留", "快速連結": "", "備註": "", "id": "33"}
+    ];
+
+    // =========================================================================
+    // 2. Application State
+    // =========================================================================
+    let records = [];
+    let isNotionConnected = false;
+    let isSyncing = false;
+    let currentView = 'binder'; // 'binder' | 'tracker' | 'seller'
+    let quickFilter = null; // null | 'PENDING' | 'SHIPPING'
+    let filterChannel = '';
+    let filterEvent = '';
+    let filterMember = '';
+    let filterOwnership = '';
+    let onlyMissingImage = false;
+    let searchQuery = '';
+    let maskAmount = false;
+    let currentRate = loadSavedRate();
+    let rateSource = '預設';
+    let selectedOrderIds = new Set();
+    let activeCardName = null;
+    let activeOrderId = null;
+    let draftImageUrl = '';
+    let draftImageStatus = '未出圖';
+    let draftSelectedMembers = ['SEEONE'];
+    let toastTimer = null;
+    const cropState = {
+      img: null,
+      trimmedCanvas: null,
+      source: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+    };
+
+    const DEFAULT_CHANNELS = ['MS', 'JU', 'AM', 'MP', 'WM', 'MNET', 'MA', 'KKT', 'MUS', 'NEMOZ', 'OY', '京東', '打歌卡', '應援'];
+    const DEFAULT_BATCHES = ['專輯卡', '打歌卡', '一般特典', '幸運卡', '簽售', '1.0簽售', '2.0簽售', 'A版', 'B版', '中文卡背', '1.0', '2.0'];
+    const DEFAULT_MEMBERS = ['SEEONE', 'SORA', 'HANSUNG', 'MOON'];
+
+    const SHIPPING_FLOW = [
+      '待出貨(韓/陸)',
+      '運送中(韓/陸)',
+      '已抵集運倉',
+      '跨境運送中',
+      '已抵台(待分貨)',
+      '台灣待寄出',
+      '台灣運送中',
+      '已收貨',
+    ];
+    const LEGACY_SHIPPING_MAP = {
+      '未出貨': '待出貨(韓/陸)',
+      '國際運輸中': '跨境運送中',
+      '已到貨(台灣)': '已抵台(待分貨)',
+      '待寄出': '台灣待寄出',
+      '已寄出待取貨': '台灣運送中',
+    };
+
+    // =========================================================================
+    // 3. Utility & Config Helpers
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderMemberPillsUI() {
+      const container = document.getElementById('fMemberPills');
+      if (!container) return;
+
+      const memSet = new Set([
+        ...DEFAULT_MEMBERS,
+        ...records.flatMap((r) => splitMembers(r['成員'])),
+        ...draftSelectedMembers,
+      ]);
+      const memList = Array.from(memSet);
+
+      container.innerHTML = memList.map((m) => {
+        const isSelected = draftSelectedMembers.includes(m);
+        return `
+          <button type="button" data-member="${escapeHtml(m)}" class="member-pill-btn btn-tactile px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 ${
+            isSelected
+              ? 'bg-accent text-white'
+              : 'bg-soft-gray text-ink-secondary hover:text-ink-primary hover:bg-hairline'
+          }">
+            <span>${isSelected ? '✓' : '＋'}</span>
+            <span>${escapeHtml(m)}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('fMembers').value = draftSelectedMembers.join(', ');
+
+      container.querySelectorAll('.member-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-member');
+          if (draftSelectedMembers.includes(m)) {
+            draftSelectedMembers = draftSelectedMembers.filter((item) => item !== m);
+          } else {
+            draftSelectedMembers = [...draftSelectedMembers, m];
+          }
+          renderMemberPillsUI();
+        });
+      });
+    }
+
+    function populateFormSelectOptions(currentChannel = '', currentBatch = '', currentMembers = '') {
+      const chSet = new Set([...DEFAULT_CHANNELS, ...records.map((r) => r['通路']).filter(Boolean)]);
+      if (currentChannel) chSet.add(currentChannel);
+      const chList = Array.from(chSet);
+
+      const batchSet = new Set([...DEFAULT_BATCHES, ...records.map((r) => r['活動／批次']).filter(Boolean)]);
+      if (currentBatch) batchSet.add(currentBatch);
+      const batchList = Array.from(batchSet);
+
+      const parsedMembers = splitMembers(currentMembers);
+      draftSelectedMembers = parsedMembers.length > 0 ? parsedMembers : ['SEEONE'];
+
+      const chSelect = document.getElementById('fChannelSelect');
+      chSelect.innerHTML =
+        `<option value="">請選擇通路...</option>` +
+        chList.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('') +
+        `<option value="__CUSTOM__">＋ 自行輸入新通路...</option>`;
+      chSelect.value = currentChannel || '';
+      document.getElementById('fChannelCustom').classList.add('hidden');
+      document.getElementById('fChannelCustom').value = '';
+
+      const batchSelect = document.getElementById('fBatchSelect');
+      batchSelect.innerHTML =
+        batchList.map((b) => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('') +
+        `<option value="__CUSTOM__">＋ 自行輸入新活動...</option>`;
+      batchSelect.value = currentBatch || '一般特典';
+      document.getElementById('fBatchCustom').classList.add('hidden');
+      document.getElementById('fBatchCustom').value = '';
+
+      document.getElementById('fMemberCustom').value = '';
+      renderMemberPillsUI();
+    }
+
+    function getOptimizedImageUrl(url, width = 400) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (!clean.includes('res.cloudinary.com') || !clean.includes('/image/upload/')) {
+        return clean;
+      }
+      if (/\/image\/upload\/[^/]*f_auto/.test(clean)) return clean;
+      return clean.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+    }
+
+    function toNum(v) {
+      if (v === '' || v === null || v === undefined) return 0;
+      const n = Number(v);
+      return Number.isNaN(n) ? 0 : n;
+    }
+
+    function formatCurrency(num) {
+      return `NT$ ${Math.round(num).toLocaleString('en-US')}`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function generateUniqueLocalId() {
+      if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return `local-${crypto.randomUUID()}`;
+      }
+      return `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function ensureUniqueRecordIds(list) {
+      const seen = new Set();
+      return list.map((item) => {
+        let id = String(item.id || '').trim();
+        if (!id || id === 'undefined' || id === 'null' || seen.has(id)) {
+          id = generateUniqueLocalId();
+        }
+        seen.add(id);
+        return { ...item, id };
+      });
+    }
+
+    function normalizeRecord(raw) {
+      const rawShip = String(raw['物流狀態'] || '待出貨(韓/陸)').trim();
+      const mappedShip = LEGACY_SHIPPING_MAP[rawShip] || rawShip;
+      const rawId = raw && raw.id !== undefined && raw.id !== null ? String(raw.id).trim() : '';
+      const safeId = rawId && rawId !== 'undefined' && rawId !== 'null'
+        ? rawId
+        : generateUniqueLocalId();
+      return {
+        id: safeId,
+        '訂單名稱': String(raw['訂單名稱'] || '').trim(),
+        '通路': String(raw['通路'] || '').trim(),
+        '同批次團序': String(raw['同批次團序'] || '單團').trim(),
+        '活動／批次': String(raw['活動／批次'] || '一般特典').trim(),
+        '發售時間': String(raw['發售時間'] || '').trim(),
+        '截止日期': String(raw['截止日期'] || '').trim(),
+        '成員': String(raw['成員'] || '').trim(),
+        '小卡張數': toNum(raw['小卡張數']),
+        '配置類型': String(raw['配置類型'] || '單卡').trim(),
+        '版本／品項明細': String(raw['版本／品項明細'] || '').trim(),
+        '購買途徑': String(raw['購買途徑'] || '').trim(),
+        '本體價格': raw['本體價格'] === '' || raw['本體價格'] === null || raw['本體價格'] === undefined ? '' : toNum(raw['本體價格']),
+        '本體價格(CNY)': raw['本體價格(CNY)'] === '' || raw['本體價格(CNY)'] === null || raw['本體價格(CNY)'] === undefined ? '' : Number(raw['本體價格(CNY)']),
+        '二補金額': raw['二補金額'] === '' || raw['二補金額'] === null || raw['二補金額'] === undefined ? '' : toNum(raw['二補金額']),
+        '二補金額(CNY)': raw['二補金額(CNY)'] === '' || raw['二補金額(CNY)'] === null || raw['二補金額(CNY)'] === undefined ? '' : Number(raw['二補金額(CNY)']),
+        '已收回金額': raw['已收回金額'] === '' || raw['已收回金額'] === null || raw['已收回金額'] === undefined ? '' : toNum(raw['已收回金額']),
+        '付款狀態': String(raw['付款狀態'] || '已付本體(待二補)').trim(),
+        '物流狀態': mappedShip,
+        '小卡圖片 URL': String(raw['小卡圖片 URL'] || '').trim(),
+        '圖片狀態': String(raw['圖片狀態'] || '未出圖').trim(),
+        '歸屬狀態': String(raw['歸屬狀態'] || '自留').trim(),
+        '快速連結': String(raw['快速連結'] || '').trim(),
+        '備註': String(raw['備註'] || '').trim(),
+      };
+    }
+
+    function loadLocalRecords() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return ensureUniqueRecordIds(parsed.map(normalizeRecord));
+          }
+        }
+      } catch (e) {
+        console.warn('讀取本機快取失敗', e);
+      }
+      return ensureUniqueRecordIds(INITIAL_DATA.map(normalizeRecord));
+    }
+
+    function saveLocalRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.warn('寫入本機快取失敗', e);
+      }
+    }
+
+    function getCloudConfig() {
+      let stored = {};
+      try {
+        stored = JSON.parse(localStorage.getItem(CLOUD_STORAGE_KEY) || '{}');
+      } catch {
+        stored = {};
+      }
+      return {
+        cloudName: (stored.cloudName || APP_CONFIG.CLOUDINARY_CLOUD_NAME || '').trim(),
+        uploadPreset: (stored.uploadPreset || APP_CONFIG.CLOUDINARY_UPLOAD_PRESET || '').trim(),
+      };
+    }
+
+    function updateCloudConfigUI() {
+      const cfg = getCloudConfig();
+      document.getElementById('inputCloudName').value = cfg.cloudName;
+      document.getElementById('inputCloudPreset').value = cfg.uploadPreset;
+      const badge = document.getElementById('cloudStatusBadge');
+      if (cfg.cloudName && cfg.uploadPreset) {
+        badge.textContent = '已就緒';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-blue-tint text-blue-ink font-semibold';
+      } else {
+        badge.textContent = '待填 Cloud Name';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-warm-tint text-warm-ink font-semibold';
+      }
+    }
+
+    function loadSavedRate() {
+      const v = Number(localStorage.getItem(RATE_STORAGE_KEY));
+      return v && v > 0 ? v : 4.50;
+    }
+
+    function updateRateUI() {
+      const formatted = currentRate.toFixed(2);
+      document.getElementById('ratePillValue').textContent = formatted;
+      document.getElementById('inputManualRate').value = formatted;
+      document.getElementById('rateSourceBadge').textContent = rateSource;
+      document.getElementById('drawerRateHint').textContent = `1 CNY = ${formatted} TWD`;
+    }
+
+    async function fetchLiveRate(showFeedback = false) {
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/CNY');
+        if (!res.ok) throw new Error('rate fetch failed');
+        const data = await res.json();
+        const twd = Number(data?.rates?.TWD);
+        if (twd && twd > 0) {
+          currentRate = twd;
+          rateSource = '即時匯率';
+          localStorage.setItem(RATE_STORAGE_KEY, String(currentRate));
+          updateRateUI();
+          if (showFeedback) showToast(`已更新即時匯率：1 CNY = ${currentRate.toFixed(2)} TWD`);
+        }
+      } catch {
+        if (showFeedback) showToast('無法抓取即時匯率，請手動輸入');
+      }
+    }
+
+    function updateSyncStatusUI(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncStatusText');
+      label.textContent = text;
+      if (state === 'connected') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-accent';
+      } else if (state === 'syncing') {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-ink-primary animate-pulse';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-ink-primary/35';
+      }
+    }
+
+    // =========================================================================
+    // 4. Notion Sync & Sorting / Filtering Logic
+    // =========================================================================
+    async function fetchFromNotion(showFeedback = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+
+      if (records.length === 0) {
+        const cached = loadLocalRecords();
+        if (cached.length > 0) {
+          records = cached;
+          renderAll();
+        }
+      }
+
+      updateSyncStatusUI('syncing', '同步中...');
+      try {
+        const res = await fetch(APP_CONFIG.API_ENDPOINT, { method: 'GET' });
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (!Array.isArray(data.records)) {
+          throw new Error('回傳格式不正確');
+        }
+        records = ensureUniqueRecordIds(data.records.map(normalizeRecord));
+        saveLocalRecords();
+        isNotionConnected = true;
+        updateSyncStatusUI('connected', 'Notion 已同步');
+        renderAll();
+        if (showFeedback) showToast(`已從 Notion 載入 ${records.length} 筆紀錄`);
+      } catch (err) {
+        isNotionConnected = false;
+        if (records.length === 0) {
+          records = loadLocalRecords();
+        }
+        updateSyncStatusUI('local', '本機預覽模式');
+        renderAll();
+        if (showFeedback) showToast('目前為本機預覽模式（尚未連上 /api/notion）');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function isPendingOrder(r) {
+      return r['付款狀態'] === '待付款' || r['付款狀態'] === '已跟團(待報價)';
+    }
+
+    function isShippingOrder(r) {
+      return [
+        '運送中(韓/陸)',
+        '已抵集運倉',
+        '跨境運送中',
+        '已抵台(待分貨)',
+        '台灣待寄出',
+        '台灣運送中',
+      ].includes(r['物流狀態']);
+    }
+
+    function getDeadlineAlert(r) {
+      const dl = (r['截止日期'] || '').trim();
+      if (!dl) return null;
+      const needsPay = ['待付款', '已跟團(待報價)', '已付本體(待二補)'].includes(r['付款狀態']);
+      if (!needsPay) return null;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(`${dl}T00:00:00`);
+      if (Number.isNaN(target.getTime())) return null;
+
+      const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { urgent: true, label: `逾期 ${Math.abs(diffDays)} 天`, diffDays };
+      if (diffDays === 0) return { urgent: true, label: '今天截止', diffDays };
+      if (diffDays <= 3) return { urgent: true, label: `剩 ${diffDays} 天`, diffDays };
+      return { urgent: false, label: `截止 ${dl.slice(5)}`, diffDays };
+    }
+
+    function getNextShippingStatus(current) {
+      const idx = SHIPPING_FLOW.indexOf(current);
+      if (idx === -1) return '待出貨(韓/陸)';
+      if (idx < SHIPPING_FLOW.length - 1) return SHIPPING_FLOW[idx + 1];
+      return null;
+    }
+
+    function splitMembers(memberStr) {
+      return String(memberStr || '')
+        .split(/[,，、]/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function getCategoryInfo(record) {
+      const ch = String(record['通路'] || '');
+      const batch = String(record['活動／批次'] || '');
+      const name = String(record['訂單名稱'] || '');
+      const combined = `${ch} ${batch} ${name}`;
+
+      if (combined.includes('專輯卡')) return { order: 1, label: '專輯卡' };
+      if (combined.includes('打歌卡')) return { order: 2, label: '打歌卡' };
+      if (combined.includes('幸運卡') || combined.includes('LD')) return { order: 4, label: '幸運卡' };
+      if (combined.includes('簽售')) return { order: 5, label: '簽售' };
+      if (ch.includes('應援') || record['配置類型'] === '應援') return { order: 6, label: '其他' };
+      return { order: 3, label: '通路特典' };
+    }
+
+    function compareCardEntries([nameA, listA], [nameB, listB]) {
+      const catA = getCategoryInfo(listA[0]).order;
+      const catB = getCategoryInfo(listB[0]).order;
+      if (catA !== catB) return catA - catB;
+
+      const dateA = listA.find((r) => r['發售時間'])?.['發售時間'] || '';
+      const dateB = listB.find((r) => r['發售時間'])?.['發售時間'] || '';
+      if (dateA && dateB && dateA !== dateB) return dateA.localeCompare(dateB);
+      if (dateA && !dateB) return -1;
+      if (!dateA && dateB) return 1;
+
+      return nameA.localeCompare(nameB, 'en', { numeric: true, sensitivity: 'base' });
+    }
+
+    function updateFilterDropdowns() {
+      const chSelect = document.getElementById('filterChannel');
+      const evSelect = document.getElementById('filterEvent');
+      const memSelect = document.getElementById('filterMember');
+      const ownSelect = document.getElementById('filterOwnership');
+
+      const channels = Array.from(new Set(records.map((r) => r['通路']).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, 'zh-Hant')
+      );
+      const events = Array.from(new Set(records.map((r) => r['活動／批次']).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, 'zh-Hant')
+      );
+      const members = Array.from(new Set(records.flatMap((r) => splitMembers(r['成員'])))).sort((a, b) =>
+        a.localeCompare(b, 'en')
+      );
+
+      chSelect.innerHTML =
+        `<option value="">所有通路 (${channels.length})</option>` +
+        channels.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      evSelect.innerHTML =
+        `<option value="">所有活動 (${events.length})</option>` +
+        events.map((e) => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('');
+      memSelect.innerHTML =
+        `<option value="">所有成員 (${members.length})</option>` +
+        members.map((m) => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+
+      chSelect.value = channels.includes(filterChannel) ? filterChannel : '';
+      evSelect.value = events.includes(filterEvent) ? filterEvent : '';
+      memSelect.value = members.includes(filterMember) ? filterMember : '';
+      ownSelect.value = filterOwnership;
+
+      const missingBtn = document.getElementById('btnToggleMissingImg');
+      const missingDot = document.getElementById('missingImgDot');
+      if (onlyMissingImage) {
+        missingBtn.className = 'btn-tactile px-3 py-1.5 rounded-lg bg-blue-tint border border-accent/50 text-xs font-semibold text-blue-ink flex items-center gap-1.5';
+        missingDot.className = 'w-1.5 h-1.5 rounded-full bg-accent';
+      } else {
+        missingBtn.className = 'btn-tactile px-3 py-1.5 rounded-lg bg-surface border border-hairline hover:border-ink-primary/25 text-xs font-medium text-ink-secondary flex items-center gap-1.5';
+        missingDot.className = 'w-1.5 h-1.5 rounded-full bg-ink-primary/30';
+      }
+
+      const hasAnyFilter = Boolean(
+        filterChannel || filterEvent || filterMember || filterOwnership || onlyMissingImage || searchQuery.trim() || quickFilter
+      );
+      document.getElementById('btnResetFilters').classList.toggle('hidden', !hasAnyFilter);
+
+      const chip = document.getElementById('activeFilterChip');
+      if (quickFilter) {
+        chip.classList.remove('hidden');
+        document.getElementById('activeFilterLabel').textContent =
+          quickFilter === 'PENDING' ? '篩選：待付款／待報價' : '篩選：集運／跨境／抵台';
+      } else {
+        chip.classList.add('hidden');
+      }
+    }
+
+    function getFilteredRecords() {
+      const q = searchQuery.trim().toLowerCase();
+      return records.filter((r) => {
+        if (filterChannel && r['通路'] !== filterChannel) return false;
+        if (filterEvent && r['活動／批次'] !== filterEvent) return false;
+        if (filterMember && !splitMembers(r['成員']).includes(filterMember)) return false;
+        if (filterOwnership && r['歸屬狀態'] !== filterOwnership) return false;
+        if (onlyMissingImage && (r['小卡圖片 URL'] || '').trim() !== '') return false;
+        if (quickFilter === 'PENDING' && !isPendingOrder(r)) return false;
+        if (quickFilter === 'SHIPPING' && !isShippingOrder(r)) return false;
+        if (q) {
+          const hay = [
+            r['訂單名稱'],
+            r['通路'],
+            r['活動／批次'],
+            r['購買途徑'],
+            r['成員'],
+            r['配置類型'],
+            r['版本／品項明細'],
+            r['備註'],
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 5. Rendering (Stats, Binder, Tracker, Seller)
+    // =========================================================================
+    function renderStats() {
+      const active = records.filter((r) => r['付款狀態'] !== '未購入' && r['歸屬狀態'] !== '已出物');
+      const totalCards = active.reduce((s, r) => s + toNum(r['小卡張數']), 0);
+      const uniqueFaces = new Set(active.map((r) => r['訂單名稱']).filter(Boolean)).size;
+
+      const grossSpent = records
+        .filter((r) => r['付款狀態'] !== '未購入')
+        .reduce((s, r) => s + toNum(r['本體價格']) + toNum(r['二補金額']), 0);
+      const totalRecovered = records.reduce((s, r) => s + toNum(r['已收回金額']), 0);
+      const netSpent = Math.max(0, grossSpent - totalRecovered);
+
+      const pendingCount = records.filter(isPendingOrder).length;
+      const secondPayCount = records.filter((r) => r['付款狀態'] === '已付本體(待二補)').length;
+      const urgentDeadlines = records.filter((r) => getDeadlineAlert(r)?.urgent).length;
+      const shippingCount = records.filter(isShippingOrder).length;
+      const receivedCount = records.filter((r) => r['物流狀態'] === '已收貨').length;
+
+      document.getElementById('statTotalCards').textContent = totalCards;
+      document.getElementById('statTotalOrdersSub').textContent = `${uniqueFaces} 種卡面 · ${active.length} 筆跟團`;
+      document.getElementById('statNetSpent').textContent = maskAmount ? 'NT$ •••••' : formatCurrency(netSpent);
+      document.getElementById('statSpentBreakdown').textContent = maskAmount
+        ? '金額已隱藏'
+        : `總支出 $${Math.round(grossSpent).toLocaleString()} · 已收回 $${Math.round(totalRecovered).toLocaleString()}`;
+      document.getElementById('statPendingCount').textContent = pendingCount;
+      document.getElementById('statSecondPaySub').textContent =
+        urgentDeadlines > 0 ? `${urgentDeadlines} 筆快到期 · ${secondPayCount} 筆待二補` : `另含 ${secondPayCount} 筆待二補`;
+
+      const urgentBadge = document.getElementById('badgeUrgentDeadline');
+      if (urgentDeadlines > 0) {
+        urgentBadge.textContent = `${urgentDeadlines} 筆快到期`;
+        urgentBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-ink-primary text-canvas font-semibold shrink-0';
+      } else {
+        urgentBadge.textContent = '篩選';
+        urgentBadge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-surface text-warm-ink font-semibold shrink-0';
+      }
+
+      document.getElementById('statShippingCount').textContent = shippingCount;
+      document.getElementById('statReceivedSub').textContent = `已收貨 ${receivedCount} 筆`;
+    }
+
+    function statusBadgeHtml(status) {
+      if (!status) return '';
+      if (['待付款', '已跟團(待報價)', '未購入'].includes(status)) {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-warm-tint text-warm-ink">${escapeHtml(status)}</span>`;
+      }
+      if (['已抵集運倉', '已抵台(待分貨)', '台灣待寄出', '已結清', '已收貨', '運送中(韓/陸)', '跨境運送中', '台灣運送中'].includes(status)) {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-tint text-blue-ink">${escapeHtml(status)}</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-soft-gray text-ink-secondary">${escapeHtml(status)}</span>`;
+    }
+
+    function renderBinderView(filtered) {
+      const container = document.getElementById('viewContainer');
+      const faceMap = new Map();
+      filtered.forEach((r) => {
+        const key = r['訂單名稱'] || '未命名卡面';
+        if (!faceMap.has(key)) faceMap.set(key, []);
+        faceMap.get(key).push(r);
+      });
+
+      if (faceMap.size === 0) {
+        container.innerHTML = `<div class="bg-surface rounded-2xl border border-hairline py-16 px-6 text-center text-sm text-ink-secondary">找不到符合條件的小卡紀錄</div>`;
+        return;
+      }
+
+      const sortedFaces = Array.from(faceMap.entries()).sort(compareCardEntries);
+
+      const cardsHtml = sortedFaces.map(([faceName, groupList], idx) => {
+        const totalQty = groupList.reduce((s, r) => s + toNum(r['小卡張數']), 0);
+        const sharedImg = groupList.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
+        const thumbImg = getOptimizedImageUrl(sharedImg, 400);
+        const isFirstFold = idx < 6;
+        const releaseDate = groupList.find((r) => r['發售時間'])?.['發售時間'] || '';
+        const catInfo = getCategoryInfo(groupList[0]);
+        const allUnpurchased = groupList.every((r) => r['付款狀態'] === '未購入');
+        const urgentAlert = groupList.map(getDeadlineAlert).find((a) => a && a.urgent);
+        const hasPending = groupList.some(isPendingOrder);
+        const channel = groupList[0]['通路'] || '';
+        const sellersText = groupList.map((g) => g['購買途徑'] || '待補團主').join('、');
+
+        let statusTag = '';
+        if (allUnpurchased) {
+          statusTag = `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface/95 text-ink-primary border border-hairline">求收</div>`;
+        } else if (urgentAlert) {
+          statusTag = `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-ink-primary text-canvas">${escapeHtml(urgentAlert.label)}</div>`;
+        } else if (hasPending) {
+          statusTag = `<div class="absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-surface/95 text-ink-primary border border-hairline">待處理</div>`;
+        }
+
+        return `
+          <article data-face-name="${escapeHtml(faceName)}" class="binder-card bg-surface rounded-2xl p-2 border border-hairline hover:border-accent/60 hover:shadow-quiet-md cursor-pointer flex flex-col">
+            <div class="relative w-full photocard-ratio rounded-xl overflow-hidden ${allUnpurchased ? 'card-placeholder-muted' : 'card-placeholder-flat'} flex items-center justify-center">
+              ${
+                thumbImg
+                  ? `<img src="${escapeHtml(thumbImg)}" alt="${escapeHtml(faceName)}" class="binder-card-img w-full h-full object-cover opacity-0 ${allUnpurchased ? 'grayscale opacity-65' : ''}" loading="${isFirstFold ? 'eager' : 'lazy'}" fetchpriority="${isFirstFold ? 'high' : 'auto'}" decoding="async" onload="this.classList.remove('opacity-0')" />`
+                  : `<div class="w-full h-full p-3.5 flex flex-col justify-between">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-semibold tracking-wider uppercase ${allUnpurchased ? 'text-ink-secondary' : 'text-blue-ink'}">${escapeHtml(channel || 'CARD')}</span>
+                      </div>
+                      <div class="my-auto text-center px-1">
+                        <div class="text-xs font-semibold text-ink-primary leading-snug line-clamp-2">${escapeHtml(faceName)}</div>
+                        <div class="text-[10px] text-ink-secondary mt-1.5">尚無圖片</div>
+                      </div>
+                      <div class="h-3"></div>
+                    </div>`
+              }
+              ${
+                groupList.length > 1
+                  ? `<div class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-surface/95 text-ink-primary border border-hairline shadow-quiet-sm tabular-nums">${groupList.length}團</div>`
+                  : ''
+              }
+              ${statusTag}
+            </div>
+
+            <div class="pt-2.5 pb-1 px-1 space-y-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="text-[13px] font-semibold text-ink-primary truncate">${escapeHtml(faceName)}</h3>
+                <span class="shrink-0 font-mono text-[11px] font-semibold text-blue-ink tabular-nums">${totalQty}張</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-ink-secondary">
+                <span class="truncate">${escapeHtml(sellersText)}</span>
+                <span class="shrink-0 font-mono text-[10px] text-ink-primary/50">${escapeHtml(releaseDate ? releaseDate.slice(5) : catInfo.label)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">${cardsHtml}</div>`;
+
+      container.querySelectorAll('.binder-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const name = card.getAttribute('data-face-name');
+          const first = records.find((r) => r['訂單名稱'] === name);
+          openDrawer(name, first ? first.id : null);
+        });
+      });
+    }
+
+    function renderOrderRow(r, withCheckbox = false) {
+      const isChecked = selectedOrderIds.has(r.id);
+      const gross = toNum(r['本體價格']) + toNum(r['二補金額']);
+      const totalCny = toNum(r['本體價格(CNY)']) + toNum(r['二補金額(CNY)']);
+      const priceText = r['本體價格'] === '' && r['二補金額'] === '' ? '待報價' : `$${gross.toLocaleString()}`;
+      const cnyHint = totalCny > 0 ? `<span class="block text-[10px] font-normal text-ink-secondary">¥${totalCny}</span>` : '';
+      const quickLink = (r['快速連結'] || '').trim();
+      const safeLink = quickLink && !/^https?:\/\//i.test(quickLink) ? `https://${quickLink}` : quickLink;
+      const miniThumb = getOptimizedImageUrl(r['小卡圖片 URL'], 120);
+      const dlAlert = getDeadlineAlert(r);
+      const nextShip = r['付款狀態'] !== '未購入' ? getNextShippingStatus(r['物流狀態']) : null;
+
+      return `
+        <div data-order-id="${escapeHtml(r.id)}" data-card-name="${escapeHtml(r['訂單名稱'])}" class="order-row px-5 py-3.5 hover:bg-canvas transition-colors cursor-pointer flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5 min-w-0">
+            ${withCheckbox ? `<input type="checkbox" class="order-checkbox w-4 h-4 rounded accent-[#5F7A61] cursor-pointer shrink-0" data-id="${escapeHtml(r.id)}" ${isChecked ? 'checked' : ''} />` : ''}
+            <div class="w-9 h-13 rounded-lg overflow-hidden shrink-0 card-placeholder-flat border border-hairline flex items-center justify-center" style="height: 3.25rem;">
+              ${
+                miniThumb
+                  ? `<img src="${escapeHtml(miniThumb)}" alt="" class="w-full h-full object-cover" loading="lazy" decoding="async" />`
+                  : `<span class="font-mono text-[9px] font-semibold text-blue-ink">${escapeHtml(r['通路'] || '')}</span>`
+              }
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs sm:text-[13px] font-semibold text-ink-primary truncate">${escapeHtml(r['訂單名稱'])}</span>
+                ${r['同批次團序'] && r['同批次團序'] !== '單團' ? `<span class="px-1.5 py-0.5 rounded bg-soft-gray font-mono text-[10px] font-semibold text-ink-secondary">${escapeHtml(r['同批次團序'])}</span>` : ''}
+                <span class="font-mono text-[11px] text-blue-ink font-semibold tabular-nums">${toNum(r['小卡張數'])}張</span>
+                ${dlAlert ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${dlAlert.urgent ? 'bg-ink-primary text-canvas' : 'bg-warm-tint text-warm-ink'}">${escapeHtml(dlAlert.label)}</span>` : ''}
+              </div>
+              <div class="text-[11px] text-ink-secondary truncate mt-0.5">
+                ${escapeHtml(r['購買途徑'] || '待補團主')} · ${escapeHtml(r['成員'] || 'SEEONE')} · ${escapeHtml(r['配置類型'] || '單卡')}${r['備註'] ? ` · ${escapeHtml(r['備註'])}` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+            ${safeLink ? `<a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" class="quick-link-btn btn-tactile px-2.5 py-1 rounded-lg bg-blue-tint text-blue-ink text-[10px] font-semibold">連結 ↗</a>` : ''}
+            <div class="hidden md:flex items-center gap-1.5">
+              ${statusBadgeHtml(r['付款狀態'])}
+              ${statusBadgeHtml(r['物流狀態'])}
+            </div>
+            ${
+              nextShip
+                ? `<button type="button" data-id="${escapeHtml(r.id)}" data-next-ship="${escapeHtml(nextShip)}" class="quick-advance-btn btn-tactile px-2.5 py-1 rounded-lg bg-soft-gray hover:bg-blue-tint text-ink-primary hover:text-blue-ink text-[10px] font-semibold" title="一鍵推進物流至：${escapeHtml(nextShip)}">→ ${escapeHtml(nextShip)}</button>`
+                : ''
+            }
+            <span class="font-mono text-xs font-semibold text-ink-primary min-w-[56px] text-right leading-tight tabular-nums">${maskAmount ? '•••' : `${priceText}${cnyHint}`}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTrackerView(filtered) {
+      const container = document.getElementById('viewContainer');
+      const groups = [
+        { title: '待付款／待報價', items: filtered.filter(isPendingOrder) },
+        { title: '台灣段（已抵台／待寄出／台灣運送中）', items: filtered.filter((r) => ['已抵台(待分貨)', '台灣待寄出', '台灣運送中'].includes(r['物流狀態'])) },
+        { title: '集運與跨境段（已抵集運倉／跨境運送中）', items: filtered.filter((r) => ['已抵集運倉', '跨境運送中'].includes(r['物流狀態'])) },
+        { title: '韓／陸段（待出貨／韓陸運送中）', items: filtered.filter((r) => !isPendingOrder(r) && ['待出貨(韓/陸)', '運送中(韓/陸)'].includes(r['物流狀態']) && r['付款狀態'] !== '未購入') },
+        { title: '已收貨完成', items: filtered.filter((r) => r['物流狀態'] === '已收貨') },
+        { title: '未購入（許願清單）', items: filtered.filter((r) => r['付款狀態'] === '未購入') },
+      ].filter((g) => g.items.length > 0);
+
+      if (groups.length === 0) {
+        container.innerHTML = `<div class="bg-surface rounded-2xl border border-hairline py-16 px-6 text-center text-sm text-ink-secondary">找不到符合條件的紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="space-y-4">${groups.map((g) => `
+        <div class="bg-surface rounded-2xl border border-hairline overflow-hidden shadow-quiet-sm">
+          <div class="px-5 py-3 bg-canvas border-b border-hairline flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-ink-primary">${escapeHtml(g.title)}</h3>
+            <span class="font-mono text-[11px] font-medium text-ink-secondary tabular-nums">${g.items.length} 筆</span>
+          </div>
+          <div class="divide-y divide-hairline">
+            ${g.items.map((r) => renderOrderRow(r, false)).join('')}
+          </div>
+        </div>
+      `).join('')}</div>`;
+
+      bindOrderRowClicks();
+    }
+
+    function renderSellerView(filtered) {
+      const container = document.getElementById('viewContainer');
+      const map = new Map();
+      filtered.forEach((r) => {
+        const seller = (r['購買途徑'] || '').trim() || '待補團主';
+        if (!map.has(seller)) map.set(seller, []);
+        map.get(seller).push(r);
+      });
+
+      const entries = Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="bg-surface rounded-2xl border border-hairline py-16 px-6 text-center text-sm text-ink-secondary">找不到符合條件的紀錄</div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="space-y-4">${entries.map(([seller, items]) => {
+        const totalQty = items.reduce((s, r) => s + toNum(r['小卡張數']), 0);
+        const totalAmt = items.reduce((s, r) => s + toNum(r['本體價格']) + toNum(r['二補金額']), 0);
+        const allSelected = items.every((r) => selectedOrderIds.has(r.id));
+
+        return `
+          <div class="bg-surface rounded-2xl border border-hairline overflow-hidden shadow-quiet-sm">
+            <div class="px-5 py-3 bg-canvas border-b border-hairline flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                  <input type="checkbox" class="seller-select-all w-4 h-4 rounded accent-[#5F7A61]" data-seller="${escapeHtml(seller)}" ${allSelected ? 'checked' : ''} />
+                  <span class="text-xs sm:text-sm font-semibold text-ink-primary">${escapeHtml(seller)}</span>
+                </label>
+                <span class="font-mono text-[11px] px-2 py-0.5 rounded-md bg-blue-tint text-blue-ink font-semibold tabular-nums">${items.length} 筆 · ${totalQty} 張</span>
+              </div>
+              <span class="font-mono text-xs font-semibold text-ink-primary tabular-nums">${maskAmount ? 'NT$ •••' : formatCurrency(totalAmt)}</span>
+            </div>
+            <div class="divide-y divide-hairline">
+              ${items.map((r) => renderOrderRow(r, true)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+
+      bindOrderRowClicks();
+      bindSellerCheckboxes(map);
+    }
+
+    function bindOrderRowClicks() {
+      document.querySelectorAll('.order-row').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (
+            e.target.closest('.order-checkbox') ||
+            e.target.closest('.quick-link-btn') ||
+            e.target.closest('.quick-advance-btn')
+          ) {
+            return;
+          }
+          const id = String(el.getAttribute('data-order-id'));
+          const name = el.getAttribute('data-card-name');
+          openDrawer(name, id);
+        });
+      });
+
+      document.querySelectorAll('.quick-advance-btn').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = String(btn.getAttribute('data-id'));
+          const nextShip = btn.getAttribute('data-next-ship');
+          const target = records.find((r) => r.id === id);
+          if (!target || !nextShip) return;
+
+          btn.disabled = true;
+          btn.textContent = '更新中...';
+          try {
+            if (isNotionConnected) {
+              const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  id,
+                  quickPatch: { '物流狀態': nextShip },
+                }),
+              });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || '更新失敗');
+            }
+            target['物流狀態'] = nextShip;
+            saveLocalRecords();
+            renderAll();
+            showToast(`已更新「${target['訂單名稱']}」→ ${nextShip}`);
+          } catch (err) {
+            showToast(`更新失敗：${err.message}`);
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function bindSellerCheckboxes(map) {
+      document.querySelectorAll('.order-checkbox').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const id = String(e.target.getAttribute('data-id'));
+          if (e.target.checked) selectedOrderIds.add(id);
+          else selectedOrderIds.delete(id);
+          updateBatchBarUI();
+        });
+      });
+
+      document.querySelectorAll('.seller-select-all').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const seller = e.target.getAttribute('data-seller');
+          const items = map.get(seller) || [];
+          items.forEach((r) => {
+            if (e.target.checked) selectedOrderIds.add(r.id);
+            else selectedOrderIds.delete(r.id);
+          });
+          renderAll();
+        });
+      });
+    }
+
+    function updateBatchBarUI() {
+      const bar = document.getElementById('batchActionBar');
+      if (currentView === 'seller' && selectedOrderIds.size > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('batchCountBadge').textContent = `已選 ${selectedOrderIds.size} 筆`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function renderAll() {
+      updateFilterDropdowns();
+      renderStats();
+      const filtered = getFilteredRecords();
+      if (currentView === 'binder') renderBinderView(filtered);
+      else if (currentView === 'tracker') renderTrackerView(filtered);
+      else renderSellerView(filtered);
+      updateBatchBarUI();
+    }
+
+    // =========================================================================
+    // 6. Drawer Logic, Shared Image Upload & 55:85 Auto-Cropper
+    // =========================================================================
+    function openDrawer(cardName, orderId) {
+      activeCardName = cardName;
+      activeOrderId = orderId !== null ? String(orderId) : null;
+
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('detailDrawer').classList.remove('hidden');
+      document.getElementById('deleteConfirmBox').classList.add('hidden');
+      document.getElementById('btnDeleteTrigger').classList.remove('hidden');
+
+      renderDrawerHeaderAndTabs();
+      populateDrawerForm();
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('detailDrawer').classList.add('hidden');
+      activeCardName = null;
+      activeOrderId = null;
+    }
+
+    function renderDrawerHeaderAndTabs() {
+      const tabsBar = document.getElementById('drawerTabsContainer');
+      const siblingGroups = activeCardName
+        ? records.filter((r) => r['訂單名稱'] === activeCardName)
+        : [];
+
+      document.getElementById('drawerTitle').textContent = activeCardName || '新增跟團紀錄';
+      document.getElementById('drawerSubtitle').textContent =
+        siblingGroups.length > 1
+          ? `此卡面共跟了 ${siblingGroups.length} 團，點擊下方標籤切換編輯`
+          : '編輯跟團明細或上傳小卡圖片';
+
+      const tabsHtml = siblingGroups.map((g) => {
+        const isActive = activeOrderId !== null && g.id === activeOrderId;
+        const label = `${g['同批次團序'] || '單團'} · ${g['購買途徑'] || '待補團主'}`;
+        return `
+          <button type="button" data-tab-id="${escapeHtml(g.id)}" class="group-tab-btn btn-tactile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium ${
+            isActive
+              ? 'bg-accent text-white font-semibold shadow-quiet-sm'
+              : 'bg-surface border border-hairline text-ink-secondary hover:text-ink-primary'
+          }">${escapeHtml(label)}</button>
+        `;
+      }).join('');
+
+      const newDraftPill = activeCardName && activeOrderId === null
+        ? `<span class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent text-white shadow-quiet-sm">新團（未儲存）</span>`
+        : '';
+
+      const addSameBtn = activeCardName && activeOrderId !== null
+        ? `<button id="btnAddSiblingGroup" type="button" class="btn-tactile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-tint text-blue-ink">＋ 新增同卡面跟團</button>`
+        : '';
+
+      tabsBar.innerHTML = tabsHtml + newDraftPill + addSameBtn;
+
+      tabsBar.querySelectorAll('.group-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeOrderId = String(btn.getAttribute('data-tab-id'));
+          renderDrawerHeaderAndTabs();
+          populateDrawerForm();
+        });
+      });
+
+      const addSibling = document.getElementById('btnAddSiblingGroup');
+      if (addSibling) {
+        addSibling.addEventListener('click', () => {
+          const base = siblingGroups[0];
+          activeOrderId = null;
+          renderDrawerHeaderAndTabs();
+          populateDrawerForm(base, siblingGroups.length + 1);
+        });
+      }
+    }
+
+    function syncDrawerImageUI() {
+      const preview = document.getElementById('drawerImgPreview');
+      const placeholder = document.getElementById('drawerImgPlaceholder');
+      const removeBtn = document.getElementById('btnRemoveImage');
+      document.getElementById('fImageStatus').value = draftImageStatus;
+
+      if (draftImageUrl) {
+        preview.src = getOptimizedImageUrl(draftImageUrl, 400);
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        removeBtn.classList.remove('hidden');
+      } else {
+        preview.src = '';
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+        removeBtn.classList.add('hidden');
+      }
+    }
+
+    function updateQuickLinkBtnUI() {
+      const val = document.getElementById('fQuickLink').value.trim();
+      const btn = document.getElementById('btnOpenQuickLink');
+      if (val) {
+        btn.href = /^https?:\/\//i.test(val) ? val : `https://${val}`;
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('inline-flex');
+      }
+    }
+
+    function getSelectedChannelValue() {
+      const sel = document.getElementById('fChannelSelect').value;
+      return sel === '__CUSTOM__' ? document.getElementById('fChannelCustom').value.trim() : sel.trim();
+    }
+
+    function getSelectedBatchValue() {
+      const sel = document.getElementById('fBatchSelect').value;
+      return sel === '__CUSTOM__' ? document.getElementById('fBatchCustom').value.trim() : sel.trim();
+    }
+
+    function autoSuggestCardTitleIfBlank(prevAutoTitle) {
+      const titleInput = document.getElementById('fTitle');
+      const cur = titleInput.value.trim();
+      if (cur && cur !== prevAutoTitle) return;
+      const ch = getSelectedChannelValue();
+      const batch = getSelectedBatchValue();
+      if (!ch) return;
+      titleInput.value = !batch || batch === '一般特典' ? ch : `${ch} ${batch}`;
+    }
+
+    function populateDrawerForm(templateBase = null, nextGroupNum = 1) {
+      const r = activeOrderId ? records.find((item) => item.id === activeOrderId) : null;
+      const isNew = !r;
+
+      document.getElementById('btnDeleteTrigger').classList.toggle('hidden', isNew);
+      document.getElementById('deleteConfirmBox').classList.add('hidden');
+
+      if (r) {
+        draftImageUrl = r['小卡圖片 URL'] || '';
+        draftImageStatus = r['圖片狀態'] || (draftImageUrl ? '預覽圖' : '未出圖');
+        populateFormSelectOptions(r['通路'] || '', r['活動／批次'] || '一般特典', r['成員'] || 'SEEONE');
+        document.getElementById('fTitle').value = r['訂單名稱'] || '';
+        document.getElementById('fReleaseDate').value = r['發售時間'] || '';
+        document.getElementById('fGroupOrder').value = r['同批次團序'] || '單團';
+        document.getElementById('fSeller').value = r['購買途徑'] || '';
+        document.getElementById('fMembers').value = r['成員'] || 'SEEONE';
+        document.getElementById('fQty').value = r['小卡張數'] ?? 1;
+        document.getElementById('fConfigType').value = r['配置類型'] || '單卡';
+        document.getElementById('fOwnership').value = r['歸屬狀態'] || '自留';
+        document.getElementById('fDetails').value = r['版本／品項明細'] || '';
+        document.getElementById('fPrice').value = r['本體價格'] === '' ? '' : r['本體價格'];
+        document.getElementById('fPriceCny').value = r['本體價格(CNY)'] === '' ? '' : r['本體價格(CNY)'];
+        document.getElementById('fSecondPay').value = r['二補金額'] === '' ? '' : r['二補金額'];
+        document.getElementById('fSecondPayCny').value = r['二補金額(CNY)'] === '' ? '' : r['二補金額(CNY)'];
+        document.getElementById('fRecovered').value = r['已收回金額'] === '' ? '' : r['已收回金額'];
+        document.getElementById('fPaymentStatus').value = r['付款狀態'] || '已付本體(待二補)';
+        document.getElementById('fShippingStatus').value = r['物流狀態'] || '待出貨(韓/陸)';
+        document.getElementById('fDeadline').value = r['截止日期'] || '';
+        document.getElementById('fQuickLink').value = r['快速連結'] || '';
+        document.getElementById('fNotes').value = r['備註'] || '';
+      } else {
+        draftImageUrl = templateBase ? templateBase['小卡圖片 URL'] || '' : '';
+        draftImageStatus = templateBase ? templateBase['圖片狀態'] || '未出圖' : '未出圖';
+        populateFormSelectOptions(
+          templateBase ? templateBase['通路'] : '',
+          templateBase ? templateBase['活動／批次'] : '一般特典',
+          templateBase ? templateBase['成員'] : 'SEEONE'
+        );
+        document.getElementById('fTitle').value = templateBase ? templateBase['訂單名稱'] : '';
+        document.getElementById('fReleaseDate').value = templateBase ? templateBase['發售時間'] || '' : '';
+        document.getElementById('fGroupOrder').value = templateBase ? `團${Math.min(nextGroupNum, 5)}` : '單團';
+        document.getElementById('fSeller').value = '';
+        document.getElementById('fMembers').value = templateBase ? templateBase['成員'] : 'SEEONE';
+        document.getElementById('fQty').value = 1;
+        document.getElementById('fConfigType').value = '單卡';
+        document.getElementById('fOwnership').value = '自留';
+        document.getElementById('fDetails').value = '';
+        document.getElementById('fPrice').value = '';
+        document.getElementById('fPriceCny').value = '';
+        document.getElementById('fSecondPay').value = '';
+        document.getElementById('fSecondPayCny').value = '';
+        document.getElementById('fRecovered').value = '';
+        document.getElementById('fPaymentStatus').value = '已跟團(待報價)';
+        document.getElementById('fShippingStatus').value = '待出貨(韓/陸)';
+        document.getElementById('fDeadline').value = '';
+        document.getElementById('fQuickLink').value = '';
+        document.getElementById('fNotes').value = '';
+      }
+
+      syncDrawerImageUI();
+      updateQuickLinkBtnUI();
+    }
+
+    async function saveDrawerForm() {
+      const title = document.getElementById('fTitle').value.trim();
+      const channel = getSelectedChannelValue();
+      const batch = getSelectedBatchValue() || '一般特典';
+      if (!title || !channel) {
+        showToast('請至少填寫「訂單名稱」與「通路」');
+        return;
+      }
+
+      const numVal = (id) => {
+        const raw = document.getElementById(id).value.trim();
+        return raw === '' ? '' : Number(raw);
+      };
+
+      const payload = {
+        '訂單名稱': title,
+        '通路': channel,
+        '活動／批次': batch,
+        '發售時間': document.getElementById('fReleaseDate').value.trim(),
+        '截止日期': document.getElementById('fDeadline').value.trim(),
+        '同批次團序': document.getElementById('fGroupOrder').value,
+        '購買途徑': document.getElementById('fSeller').value.trim(),
+        '成員': document.getElementById('fMembers').value.trim() || 'SEEONE',
+        '小卡張數': toNum(document.getElementById('fQty').value),
+        '配置類型': document.getElementById('fConfigType').value,
+        '歸屬狀態': document.getElementById('fOwnership').value,
+        '版本／品項明細': document.getElementById('fDetails').value.trim(),
+        '本體價格': numVal('fPrice'),
+        '本體價格(CNY)': numVal('fPriceCny'),
+        '二補金額': numVal('fSecondPay'),
+        '二補金額(CNY)': numVal('fSecondPayCny'),
+        '已收回金額': numVal('fRecovered'),
+        '付款狀態': document.getElementById('fPaymentStatus').value,
+        '物流狀態': document.getElementById('fShippingStatus').value,
+        '小卡圖片 URL': draftImageUrl,
+        '圖片狀態': draftImageStatus,
+        '快速連結': document.getElementById('fQuickLink').value.trim(),
+        '備註': document.getElementById('fNotes').value.trim(),
+      };
+
+      const siblingIds = records
+        .filter((r) => r['訂單名稱'] === title && r.id !== activeOrderId)
+        .map((r) => r.id);
+
+      const btn = document.getElementById('btnSaveDrawer');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+
+      try {
+        let savedRecord = null;
+        if (isNotionConnected) {
+          if (activeOrderId) {
+            const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: activeOrderId, record: payload, syncSiblingIds: siblingIds }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || '更新失敗');
+            savedRecord = normalizeRecord(data.record);
+          } else {
+            const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ record: payload, syncSiblingIds: siblingIds }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || '新增失敗');
+            savedRecord = normalizeRecord(data.record || payload);
+          }
+        } else {
+          savedRecord = normalizeRecord({
+            ...payload,
+            id: activeOrderId || generateUniqueLocalId(),
+          });
+        }
+
+        if (activeOrderId) {
+          const idx = records.findIndex((r) => r.id === activeOrderId);
+          if (idx !== -1) records[idx] = savedRecord;
+        } else {
+          if (records.some((r) => r.id === savedRecord.id)) {
+            savedRecord.id = generateUniqueLocalId();
+          }
+          records.push(savedRecord);
+          activeOrderId = savedRecord.id;
+        }
+
+        records.forEach((r) => {
+          if (r['訂單名稱'] === title && r.id !== savedRecord.id) {
+            r['小卡圖片 URL'] = payload['小卡圖片 URL'];
+            r['圖片狀態'] = payload['圖片狀態'];
+            if (payload['發售時間']) r['發售時間'] = payload['發售時間'];
+          }
+        });
+
+        activeCardName = title;
+        saveLocalRecords();
+        renderAll();
+        renderDrawerHeaderAndTabs();
+        populateDrawerForm();
+        showToast(isNotionConnected ? '已同步儲存至 Notion' : '已儲存至本機預覽');
+      } catch (err) {
+        showToast(`儲存失敗：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '儲存變更';
+      }
+    }
+
+    // --- 55:85 Photocard Cropper ---
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => openCropModal(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openCropModal(img) {
+      cropState.img = img;
+      cropState.trimmedCanvas = null;
+      cropState.source = img;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      document.getElementById('cropModal').classList.remove('hidden');
+      drawCropCanvas();
+    }
+
+    function closeCropModal() {
+      document.getElementById('cropModal').classList.add('hidden');
+    }
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      const src = cropState.source;
+      if (!src) return;
+
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+      ctx.fillStyle = '#FAF9F6';
+      ctx.fillRect(0, 0, cw, ch);
+
+      const baseScale = Math.max(cw / src.width, ch / src.height);
+      const scale = baseScale * cropState.zoom;
+      const dw = src.width * scale;
+      const dh = src.height * scale;
+
+      const maxX = Math.max(0, (dw - cw) / 2);
+      const maxY = Math.max(0, (dh - ch) / 2);
+      cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+      cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+
+      const dx = (cw - dw) / 2 + cropState.offsetX;
+      const dy = (ch - dh) / 2 + cropState.offsetY;
+      ctx.drawImage(src, dx, dy, dw, dh);
+    }
+
+    function autoTrimSolidBorders(img) {
+      const tmp = document.createElement('canvas');
+      const maxDim = 900;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      tmp.width = Math.max(1, Math.round(img.width * scale));
+      tmp.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = tmp.getContext('2d');
+      ctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+
+      const { data, width, height } = ctx.getImageData(0, 0, tmp.width, tmp.height);
+      const corners = [
+        [0, 0],
+        [width - 1, 0],
+        [0, height - 1],
+        [width - 1, height - 1],
+      ];
+      let bgR = 0, bgG = 0, bgB = 0;
+      corners.forEach(([x, y]) => {
+        const idx = (y * width + x) * 4;
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+      });
+      bgR /= 4; bgG /= 4; bgB /= 4;
+
+      const threshold = 32;
+      const isBg = (x, y) => {
+        const idx = (y * width + x) * 4;
+        if (data[idx + 3] < 20) return true;
+        return (
+          Math.abs(data[idx] - bgR) < threshold &&
+          Math.abs(data[idx + 1] - bgG) < threshold &&
+          Math.abs(data[idx + 2] - bgB) < threshold
+        );
+      };
+
+      let top = 0, bottom = height - 1, left = 0, right = width - 1;
+      const rowIsBg = (y) => {
+        let nonBg = 0;
+        for (let x = 0; x < width; x += 2) {
+          if (!isBg(x, y)) nonBg++;
+        }
+        return nonBg / (width / 2) < 0.06;
+      };
+      const colIsBg = (x) => {
+        let nonBg = 0;
+        for (let y = top; y <= bottom; y += 2) {
+          if (!isBg(x, y)) nonBg++;
+        }
+        return nonBg / Math.max(1, (bottom - top) / 2) < 0.06;
+      };
+
+      while (top < bottom - 40 && rowIsBg(top)) top++;
+      while (bottom > top + 40 && rowIsBg(bottom)) bottom--;
+      while (left < right - 40 && colIsBg(left)) left++;
+      while (right > left + 40 && colIsBg(right)) right--;
+
+      const out = document.createElement('canvas');
+      out.width = Math.max(1, right - left + 1);
+      out.height = Math.max(1, bottom - top + 1);
+      out.getContext('2d').drawImage(tmp, left, top, out.width, out.height, 0, 0, out.width, out.height);
+      return out;
+    }
+
+    async function uploadCanvasToCloud(canvas) {
+      const cfg = getCloudConfig();
+      if (!cfg.cloudName || !cfg.uploadPreset) {
+        draftImageUrl = canvas.toDataURL('image/webp', 0.85);
+        if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
+        syncDrawerImageUI();
+        showToast('尚未設定 Cloudinary，已暫存於本機預覽');
+        return;
+      }
+
+      showToast('正在上傳圖片至 Cloudinary...');
+      try {
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.88));
+        const formData = new FormData();
+        formData.append('file', blob, 'photocard.webp');
+        formData.append('upload_preset', cfg.uploadPreset);
+
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cfg.cloudName)}/image/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+        const data = await res.json();
+        if (!res.ok || !data.secure_url) {
+          throw new Error(data.error?.message || '上傳失敗');
+        }
+        draftImageUrl = data.secure_url;
+        if (draftImageStatus === '未出圖') draftImageStatus = '預覽圖';
+        syncDrawerImageUI();
+        showToast('圖片上傳成功！按「儲存變更」即可寫入 Notion');
+      } catch (err) {
+        showToast(`圖片上傳失敗：${err.message}`);
+      }
+    }
+
+    // =========================================================================
+    // 7. Export CSV & Export Binder PNG (Flat Color, Zero Gradients)
+    // =========================================================================
+    function exportCsv() {
+      const headers = [
+        '訂單名稱', '通路', '同批次團序', '活動／批次', '發售時間', '截止日期', '成員', '小卡張數',
+        '配置類型', '版本／品項明細', '購買途徑', '本體價格', '本體價格(CNY)',
+        '二補金額', '二補金額(CNY)', '已收回金額', '付款狀態', '物流狀態',
+        '小卡圖片 URL', '圖片狀態', '歸屬狀態', '快速連結', '備註',
+      ];
+      const csvCell = (val) => {
+        const s = String(val ?? '');
+        if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      };
+      const lines = [headers.join(',')];
+      records.forEach((r) => {
+        lines.push(headers.map((h) => csvCell(r[h])).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '特典跟團_Notion匯入版.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已匯出最新 CSV 檔案');
+    }
+
+    async function generateBinderPng() {
+      const filtered = getFilteredRecords();
+      const faceMap = new Map();
+      filtered.forEach((r) => {
+        const key = r['訂單名稱'] || '未命名卡面';
+        if (!faceMap.has(key)) faceMap.set(key, []);
+        faceMap.get(key).push(r);
+      });
+      const sortedFaces = Array.from(faceMap.entries()).sort(compareCardEntries);
+      if (sortedFaces.length === 0) {
+        showToast('目前沒有可匯出的卡面');
+        return;
+      }
+
+      showToast('正在繪製高解析度圖鑑長圖...');
+
+      const cols = 5;
+      const cardW = 190;
+      const cardH = Math.round(cardW * (85 / 55));
+      const gapX = 24;
+      const gapY = 56;
+      const padX = 48;
+      const headerH = 110;
+      const padBottom = 56;
+      const rows = Math.ceil(sortedFaces.length / cols);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = padX * 2 + cols * cardW + (cols - 1) * gapX;
+      canvas.height = headerH + rows * cardH + (rows - 1) * gapY + padBottom;
+      const ctx = canvas.getContext('2d');
+
+      // Strict 3-color background (#FAF9F6)
+      ctx.fillStyle = '#FAF9F6';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Clean Editorial Header
+      ctx.fillStyle = '#292524';
+      ctx.font = '700 32px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+      ctx.fillText('特典小卡圖鑑 · Photocard Binder', padX, 56);
+      ctx.fillStyle = 'rgba(41, 37, 36, 0.60)';
+      ctx.font = '500 16px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+      ctx.fillText(`共 ${sortedFaces.length} 種卡面 · 灰階標示為求收項目`, padX, 86);
+
+      const roundRectPath = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      const loadImg = (url) =>
+        new Promise((resolve) => {
+          if (!url) return resolve(null);
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = url;
+        });
+
+      for (let i = 0; i < sortedFaces.length; i++) {
+        const [name, list] = sortedFaces[i];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = padX + col * (cardW + gapX);
+        const y = headerH + row * (cardH + gapY);
+
+        const unpurchased = list.every((r) => r['付款狀態'] === '未購入');
+        const imgUrl = list.find((r) => r['小卡圖片 URL'])?.['小卡圖片 URL'] || '';
+        const img = await loadImg(getOptimizedImageUrl(imgUrl, 450));
+
+        ctx.save();
+        roundRectPath(x, y, cardW, cardH, 16);
+        ctx.clip();
+
+        if (img) {
+          if (unpurchased) ctx.filter = 'grayscale(100%) opacity(65%)';
+          const ratio = Math.max(cardW / img.width, cardH / img.height);
+          const dw = img.width * ratio;
+          const dh = img.height * ratio;
+          ctx.drawImage(img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
+          ctx.filter = 'none';
+        } else {
+          // Strict 3-color flat placeholder (zero gradients, no bottom bar)
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x, y, cardW, cardH);
+          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.06)' : 'rgba(95, 122, 97, 0.12)';
+          ctx.fillRect(x, y, cardW, cardH);
+
+          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.60)' : '#5F7A61';
+          ctx.font = '600 15px "JetBrains Mono", "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(list[0]['通路'] || '', x + cardW / 2, y + cardH / 2 - 10);
+          ctx.fillStyle = '#292524';
+          ctx.font = '600 14px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+          ctx.fillText(name.slice(0, 12), x + cardW / 2, y + cardH / 2 + 16);
+          ctx.textAlign = 'left';
+        }
+
+        if (unpurchased) {
+          roundRectPath(x + 12, y + cardH - 36, 52, 24, 6);
+          ctx.fillStyle = '#292524';
+          ctx.fill();
+          ctx.fillStyle = '#FAF9F6';
+          ctx.font = '600 12px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('求收', x + 38, y + cardH - 20);
+          ctx.textAlign = 'left';
+        }
+        ctx.restore();
+
+        // Crisp 10% ink hairline border
+        roundRectPath(x, y, cardW, cardH, 16);
+        ctx.strokeStyle = 'rgba(41, 37, 36, 0.10)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Title below
+        ctx.fillStyle = '#292524';
+        ctx.font = '600 14px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
+        ctx.fillText(name.slice(0, 13), x + 2, y + cardH + 24);
+      }
+
+      const dataUrl = canvas.toDataURL('image/png');
+      document.getElementById('pngPreviewImg').src = dataUrl;
+      document.getElementById('btnDownloadPng').href = dataUrl;
+      document.getElementById('pngModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 8. Event Listeners
+    // =========================================================================
+    document.querySelectorAll('.view-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentView = btn.getAttribute('data-view');
+        document.querySelectorAll('.view-tab').forEach((b) => {
+          const active = b.getAttribute('data-view') === currentView;
+          b.classList.toggle('is-active', active);
+          b.classList.toggle('text-ink-primary', active);
+          b.classList.toggle('font-semibold', active);
+          b.classList.toggle('text-ink-secondary', !active);
+          b.classList.toggle('font-medium', !active);
+        });
+        renderAll();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterChannel').addEventListener('change', (e) => {
+      filterChannel = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterEvent').addEventListener('change', (e) => {
+      filterEvent = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterMember').addEventListener('change', (e) => {
+      filterMember = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('filterOwnership').addEventListener('change', (e) => {
+      filterOwnership = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('btnToggleMissingImg').addEventListener('click', () => {
+      onlyMissingImage = !onlyMissingImage;
+      renderAll();
+    });
+
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      filterChannel = '';
+      filterEvent = '';
+      filterMember = '';
+      filterOwnership = '';
+      onlyMissingImage = false;
+      searchQuery = '';
+      quickFilter = null;
+      document.getElementById('searchInput').value = '';
+      renderAll();
+    });
+
+    document.getElementById('btnToggleMask').addEventListener('click', () => {
+      maskAmount = !maskAmount;
+      renderAll();
+    });
+
+    document.getElementById('cardFilterPending').addEventListener('click', () => {
+      quickFilter = quickFilter === 'PENDING' ? null : 'PENDING';
+      renderAll();
+    });
+
+    document.getElementById('cardFilterShipping').addEventListener('click', () => {
+      quickFilter = quickFilter === 'SHIPPING' ? null : 'SHIPPING';
+      renderAll();
+    });
+
+    document.getElementById('btnClearFilter').addEventListener('click', () => {
+      quickFilter = null;
+      renderAll();
+    });
+
+    document.getElementById('btnSyncNotion').addEventListener('click', () => fetchFromNotion(true));
+
+    document.getElementById('btnCloudSettings').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('ratePopover').classList.add('hidden');
+      document.getElementById('cloudPopover').classList.toggle('hidden');
+    });
+
+    document.getElementById('btnSaveCloudConfig').addEventListener('click', () => {
+      const cloudName = document.getElementById('inputCloudName').value.trim();
+      const uploadPreset = document.getElementById('inputCloudPreset').value.trim();
+      localStorage.setItem(CLOUD_STORAGE_KEY, JSON.stringify({ cloudName, uploadPreset }));
+      updateCloudConfigUI();
+      document.getElementById('cloudPopover').classList.add('hidden');
+      showToast('已儲存 Cloudinary 圖床設定');
+    });
+
+    document.getElementById('btnRatePill').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('cloudPopover').classList.add('hidden');
+      document.getElementById('ratePopover').classList.toggle('hidden');
+    });
+
+    document.getElementById('btnFetchLiveRate').addEventListener('click', () => fetchLiveRate(true));
+
+    document.getElementById('btnSaveManualRate').addEventListener('click', () => {
+      const val = Number(document.getElementById('inputManualRate').value);
+      if (!val || val <= 0) {
+        showToast('請輸入大於 0 的有效匯率');
+        return;
+      }
+      currentRate = val;
+      rateSource = '手動設定';
+      localStorage.setItem(RATE_STORAGE_KEY, String(currentRate));
+      updateRateUI();
+      document.getElementById('ratePopover').classList.add('hidden');
+      showToast(`已套用匯率：1 CNY = ${currentRate.toFixed(2)} TWD`);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#cloudPopover') && !e.target.closest('#btnCloudSettings')) {
+        document.getElementById('cloudPopover').classList.add('hidden');
+      }
+      if (!e.target.closest('#ratePopover') && !e.target.closest('#btnRatePill')) {
+        document.getElementById('ratePopover').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btnExportPng').addEventListener('click', generateBinderPng);
+    document.getElementById('btnMobilePng').addEventListener('click', generateBinderPng);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnMobileCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnAddNew').addEventListener('click', () => openDrawer(null, null));
+
+    document.getElementById('btnClosePngModal').addEventListener('click', () => {
+      document.getElementById('pngModal').classList.add('hidden');
+    });
+    document.getElementById('btnClosePngModal2').addEventListener('click', () => {
+      document.getElementById('pngModal').classList.add('hidden');
+    });
+
+    document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+    document.getElementById('btnSaveDrawer').addEventListener('click', saveDrawerForm);
+    document.getElementById('fQuickLink').addEventListener('input', updateQuickLinkBtnUI);
+    document.getElementById('btnClearDeadline').addEventListener('click', () => {
+      document.getElementById('fDeadline').value = '';
+    });
+
+    let lastAutoTitleSnapshot = '';
+    const handleChannelOrBatchChange = () => {
+      const chSel = document.getElementById('fChannelSelect').value;
+      const bSel = document.getElementById('fBatchSelect').value;
+      document.getElementById('fChannelCustom').classList.toggle('hidden', chSel !== '__CUSTOM__');
+      document.getElementById('fBatchCustom').classList.toggle('hidden', bSel !== '__CUSTOM__');
+
+      if (!activeOrderId) {
+        autoSuggestCardTitleIfBlank(lastAutoTitleSnapshot);
+        lastAutoTitleSnapshot = document.getElementById('fTitle').value.trim();
+      }
+    };
+    document.getElementById('fChannelSelect').addEventListener('change', handleChannelOrBatchChange);
+    document.getElementById('fChannelCustom').addEventListener('input', handleChannelOrBatchChange);
+    document.getElementById('fBatchSelect').addEventListener('change', handleChannelOrBatchChange);
+    document.getElementById('fBatchCustom').addEventListener('input', handleChannelOrBatchChange);
+
+    const addCustomMemberHandler = () => {
+      const input = document.getElementById('fMemberCustom');
+      const newMembers = splitMembers(input.value);
+      if (newMembers.length === 0) {
+        showToast('請先輸入新成員名稱');
+        return;
+      }
+      newMembers.forEach((m) => {
+        if (!draftSelectedMembers.includes(m)) {
+          draftSelectedMembers.push(m);
+        }
+      });
+      input.value = '';
+      renderMemberPillsUI();
+    };
+
+    document.getElementById('btnAddMemberTag').addEventListener('click', addCustomMemberHandler);
+    document.getElementById('fMemberCustom').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomMemberHandler();
+      }
+    });
+
+    document.getElementById('fPriceCny').addEventListener('input', (e) => {
+      const cny = Number(e.target.value);
+      if (e.target.value !== '' && !Number.isNaN(cny) && cny >= 0) {
+        document.getElementById('fPrice').value = Math.round(cny * currentRate);
+      }
+    });
+
+    document.getElementById('fSecondPayCny').addEventListener('input', (e) => {
+      const cny = Number(e.target.value);
+      if (e.target.value !== '' && !Number.isNaN(cny) && cny >= 0) {
+        document.getElementById('fSecondPay').value = Math.round(cny * currentRate);
+      }
+    });
+
+    // Image Upload, Cropper & Clipboard Paste
+    const cropCanvasEl = document.getElementById('cropCanvas');
+    cropCanvasEl.addEventListener('pointerdown', (e) => {
+      cropState.dragging = true;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      cropCanvasEl.setPointerCapture(e.pointerId);
+    });
+    cropCanvasEl.addEventListener('pointermove', (e) => {
+      if (!cropState.dragging) return;
+      const ratio = cropCanvasEl.width / cropCanvasEl.clientWidth;
+      cropState.offsetX += (e.clientX - cropState.lastX) * ratio;
+      cropState.offsetY += (e.clientY - cropState.lastY) * ratio;
+      cropState.lastX = e.clientX;
+      cropState.lastY = e.clientY;
+      drawCropCanvas();
+    });
+    cropCanvasEl.addEventListener('pointerup', () => {
+      cropState.dragging = false;
+    });
+
+    document.getElementById('cropZoom').addEventListener('input', (e) => {
+      cropState.zoom = Number(e.target.value);
+      document.getElementById('cropZoomVal').textContent = `${cropState.zoom.toFixed(1)}x`;
+      drawCropCanvas();
+    });
+
+    document.getElementById('btnCropAutoTrim').addEventListener('click', () => {
+      if (!cropState.img) return;
+      cropState.trimmedCanvas = autoTrimSolidBorders(cropState.img);
+      cropState.source = cropState.trimmedCanvas;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      drawCropCanvas();
+      showToast('已自動去除四周純色邊框');
+    });
+
+    document.getElementById('btnCropReset').addEventListener('click', () => {
+      if (!cropState.img) return;
+      cropState.source = cropState.img;
+      cropState.zoom = 1;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+      document.getElementById('cropZoom').value = '1';
+      document.getElementById('cropZoomVal').textContent = '1.0x';
+      drawCropCanvas();
+    });
+
+    document.getElementById('btnCloseCropModal').addEventListener('click', closeCropModal);
+
+    document.getElementById('btnCropConfirm').addEventListener('click', () => {
+      if (!cropState.source) return;
+      const out = document.createElement('canvas');
+      out.width = cropCanvasEl.width;
+      out.height = cropCanvasEl.height;
+      out.getContext('2d').drawImage(cropCanvasEl, 0, 0);
+      closeCropModal();
+      uploadCanvasToCloud(out);
+    });
+
+    document.getElementById('btnCropSkip').addEventListener('click', () => {
+      if (!cropState.img) return;
+      const img = cropState.img;
+      const maxW = 700;
+      const scale = Math.min(1, maxW / img.width);
+      const out = document.createElement('canvas');
+      out.width = Math.round(img.width * scale);
+      out.height = Math.round(img.height * scale);
+      out.getContext('2d').drawImage(img, 0, 0, out.width, out.height);
+      closeCropModal();
+      uploadCanvasToCloud(out);
+    });
+
+    document.getElementById('imageDropZone').addEventListener('click', () => document.getElementById('fileImgInput').click());
+    document.getElementById('btnTriggerUpload').addEventListener('click', () => document.getElementById('fileImgInput').click());
+    document.getElementById('fileImgInput').addEventListener('change', (e) => {
+      if (e.target.files?.[0]) handleImageFile(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('fImageStatus').addEventListener('change', (e) => {
+      draftImageStatus = e.target.value;
+    });
+    document.getElementById('btnRemoveImage').addEventListener('click', () => {
+      draftImageUrl = '';
+      draftImageStatus = '未出圖';
+      syncDrawerImageUI();
+    });
+    document.addEventListener('paste', (e) => {
+      if (document.getElementById('detailDrawer').classList.contains('hidden')) return;
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          handleImageFile(item.getAsFile());
+          break;
+        }
+      }
+    });
+
+    // Batch Actions
+    document.getElementById('btnClearBatch').addEventListener('click', () => {
+      selectedOrderIds.clear();
+      renderAll();
+    });
+
+    document.getElementById('btnApplyBatch').addEventListener('click', async () => {
+      const ship = document.getElementById('batchShippingSelect').value;
+      const pay = document.getElementById('batchPaymentSelect').value;
+      if (!ship && !pay) {
+        showToast('請先選擇要批次更新的物流或付款狀態');
+        return;
+      }
+      const batchIds = Array.from(selectedOrderIds);
+      const btn = document.getElementById('btnApplyBatch');
+      btn.disabled = true;
+      btn.textContent = '更新中...';
+
+      try {
+        if (isNotionConnected) {
+          const res = await fetch(APP_CONFIG.API_ENDPOINT, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              batchIds,
+              shippingStatus: ship || undefined,
+              paymentStatus: pay || undefined,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || '批次更新失敗');
+        }
+
+        records.forEach((r) => {
+          if (selectedOrderIds.has(r.id)) {
+            if (ship) r['物流狀態'] = ship;
+            if (pay) r['付款狀態'] = pay;
+          }
+        });
+        const count = batchIds.length;
+        selectedOrderIds.clear();
+        document.getElementById('batchShippingSelect').value = '';
+        document.getElementById('batchPaymentSelect').value = '';
+        saveLocalRecords();
+        renderAll();
+        showToast(isNotionConnected ? `已同步批次更新 ${count} 筆 Notion 紀錄` : `已批次更新 ${count} 筆訂單狀態`);
+      } catch (err) {
+        showToast(`批次更新失敗：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '一鍵套用';
+      }
+    });
+
+    // Delete Flow
+    document.getElementById('btnDeleteTrigger').addEventListener('click', () => {
+      document.getElementById('btnDeleteTrigger').classList.add('hidden');
+      document.getElementById('deleteConfirmBox').classList.remove('hidden');
+    });
+    document.getElementById('btnCancelDelete').addEventListener('click', () => {
+      document.getElementById('deleteConfirmBox').classList.add('hidden');
+      document.getElementById('btnDeleteTrigger').classList.remove('hidden');
+    });
+    document.getElementById('btnConfirmDelete').addEventListener('click', async () => {
+      if (activeOrderId === null) return;
+      const btn = document.getElementById('btnConfirmDelete');
+      btn.disabled = true;
+      btn.textContent = '刪除中...';
+
+      try {
+        if (isNotionConnected) {
+          const res = await fetch(`${APP_CONFIG.API_ENDPOINT}?id=${encodeURIComponent(activeOrderId)}`, {
+            method: 'DELETE',
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || '刪除失敗');
+        }
+
+        records = records.filter((r) => r.id !== activeOrderId);
+        selectedOrderIds.delete(activeOrderId);
+        saveLocalRecords();
+        renderAll();
+        const remaining = records.filter((r) => r['訂單名稱'] === activeCardName);
+        if (remaining.length > 0) {
+          activeOrderId = remaining[0].id;
+          renderDrawerHeaderAndTabs();
+          populateDrawerForm();
+        } else {
+          closeDrawer();
+        }
+        showToast(isNotionConnected ? '已從 Notion 封存刪除該團紀錄' : '已刪除該團紀錄');
+      } catch (err) {
+        showToast(`刪除失敗：${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認刪除';
+      }
+    });
+
+    // =========================================================================
+    // 9. Initialize
+    // =========================================================================
+    updateCloudConfigUI();
+    updateRateUI();
+    fetchLiveRate(false);
+    fetchFromNotion(false);
+  </script>
+</body>
+</html>
