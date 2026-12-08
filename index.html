@@ -682,7 +682,7 @@
       <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold text-ink-primary">圖鑑長圖預覽</h3>
-          <p class="text-[11px] text-ink-secondary mt-0.5">每排最多 8 張，可依活動／批次分類或連續補滿，並切換語言後下載</p>
+          <p class="text-[11px] text-ink-secondary mt-0.5">依圖鑑牆順序排列，可自訂表頭文字、切換版型與語言後下載</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <!-- Export Layout Switcher -->
@@ -698,6 +698,30 @@
             <button type="button" data-lang="ko" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">한국어</button>
           </div>
           <button id="btnClosePngModal" type="button" class="w-8 h-8 rounded-full bg-soft-gray hover:bg-hairline text-ink-secondary">✕</button>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-b border-hairline bg-surface">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-ink-secondary">表頭文字 · 留空使用預設，<span class="font-mono normal-case">{n}</span> 會換成卡面數量</span>
+          <button id="btnResetPngHeader" type="button" class="text-[11px] font-medium text-ink-secondary hover:text-ink-primary">還原預設</button>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <label class="block">
+            <span class="block text-[10px] font-medium text-ink-secondary mb-1">大標題</span>
+            <input id="pngHdrTitle" type="text" maxlength="60" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </label>
+          <label class="block">
+            <span class="block text-[10px] font-medium text-ink-secondary mb-1">副標題（活動分類版）</span>
+            <input id="pngHdrSub" type="text" maxlength="60" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </label>
+          <label class="block">
+            <span class="block text-[10px] font-medium text-ink-secondary mb-1">說明列</span>
+            <input id="pngHdrNote" type="text" maxlength="80" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </label>
+          <label class="block">
+            <span class="block text-[10px] font-medium text-ink-secondary mb-1">右上角文字（活動分類版）</span>
+            <input id="pngHdrStamp" type="text" maxlength="30" class="w-full px-2.5 py-1.5 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </label>
         </div>
       </div>
       <div class="flex-1 overflow-auto p-4 bg-canvas flex justify-center">
@@ -846,6 +870,17 @@
     let pngLang = 'zh-TW';
     let pngLayout = 'sections';
     let pngRenderToken = 0;
+    let pngHdrShownLang = null;
+    let pngHdrTimer = null;
+    const PNG_HDR_KEY = 'photocard_png_header_v1';
+    const PNG_HDR_FIELDS = { title: 'pngHdrTitle', sub: 'pngHdrSub', note: 'pngHdrNote', stamp: 'pngHdrStamp' };
+    let pngHeaderText = (() => {
+      try {
+        return JSON.parse(localStorage.getItem(PNG_HDR_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    })();
     const cropState = {
       img: null,
       trimmedCanvas: null,
@@ -2414,6 +2449,55 @@
       return lines.map((l) => fitPngText(ctx, l, maxW));
     }
 
+    // --- PNG export: user-defined header text (kept per language) ---------------------
+    function savePngHeaderText() {
+      try {
+        localStorage.setItem(PNG_HDR_KEY, JSON.stringify(pngHeaderText));
+      } catch (e) {
+        /* storage unavailable: edits still apply for this session */
+      }
+    }
+
+    function todayStamp() {
+      const d = new Date();
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // Resolve the header strings: custom text wins, empty fields fall back to the defaults.
+    function resolvePngHeader(lang, L, faceCount) {
+      const custom = pngHeaderText[lang] || {};
+      const fill = (v) => String(v).replace(/\{n\}/g, String(faceCount)).trim();
+      const pick = (key, fallback) => (custom[key] && custom[key].trim() ? fill(custom[key]) : fallback);
+      return {
+        title: pick('title', null),
+        sub: pick('sub', L.nativeTitle),
+        note: pick('note', L.sub(faceCount)),
+        stamp: pick('stamp', todayStamp()),
+      };
+    }
+
+    function syncPngHeaderInputs(lang, L, faceCount, reloadValues) {
+      const custom = pngHeaderText[lang] || {};
+      const defaults = { title: 'PHOTOCARD BINDER', sub: L.nativeTitle, note: L.sub(faceCount), stamp: todayStamp() };
+      Object.entries(PNG_HDR_FIELDS).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        el.placeholder = defaults[key];
+        if (reloadValues) el.value = custom[key] || '';
+      });
+    }
+
+    // Shrink the font until the text fits; CJK titles use the sans stack, Latin ones the serif.
+    function fitPngFont(ctx, text, weight, startSize, minSize, maxW, stackLatin, stackCjk) {
+      const stack = /[^\x00-\x7f]/.test(text) ? stackCjk : stackLatin;
+      let size = startSize;
+      ctx.font = `${weight} ${size}px ${stack}`;
+      while (size > minSize && ctx.measureText(text).width > maxW) {
+        size -= 2;
+        ctx.font = `${weight} ${size}px ${stack}`;
+      }
+      return size;
+    }
+
     async function generateBinderPng() {
       const lang = PNG_LANGS[pngLang] ? pngLang : 'zh-TW';
       const L = PNG_LANGS[lang];
@@ -2439,9 +2523,12 @@
       else showToast('正在繪製高解析度圖鑑長圖...');
 
       const faceLinkMap = buildFaceLinkMap();
+      const HDR = resolvePngHeader(lang, L, sortedFaces.length);
+      syncPngHeaderInputs(lang, L, sortedFaces.length, pngHdrShownLang !== lang);
+      pngHdrShownLang = lang;
       const SERIF = '"Playfair Display", "Noto Serif TC", Georgia, serif';
       if (document.fonts && document.fonts.load) {
-        const sample = L.title + L.same;
+        const sample = L.title + L.same + Object.values(HDR).join('');
         try {
           await Promise.all([
             document.fonts.load(`700 32px ${L.stack}`, sample),
@@ -2499,11 +2586,11 @@
           ctx.fillStyle = '#FAF9F6';
           ctx.fillRect(0, 0, width, height);
           ctx.fillStyle = '#292524';
-          ctx.font = `700 32px ${L.stack}`;
-          ctx.fillText(L.title, padX, 56);
+          fitPngFont(ctx, HDR.title || L.title, 700, 32, 18, width - padX * 2, L.stack, L.stack);
+          ctx.fillText(HDR.title || L.title, padX, 56);
           ctx.fillStyle = 'rgba(41, 37, 36, 0.60)';
           ctx.font = `500 16px ${L.stack}`;
-          ctx.fillText(L.sub(sortedFaces.length), padX, 86);
+          ctx.fillText(fitPngText(ctx, HDR.note, width - padX * 2), padX, 86);
         };
       } else {
         // Sections by 活動／批次, in the order they first appear on the binder wall.
@@ -2535,29 +2622,29 @@
         const pillWidth = (label) => Math.max(180, Math.ceil(mctx.measureText(label.toUpperCase()).width) + 64);
         const cardsWidth = (n) => n * cardW + (n - 1) * gapX;
 
-        // Every batch keeps its own pill. Big batches get their own band; small batches
-        // (kept in wall order) are packed side by side into shared bands.
+        // Every batch keeps its own pill and the binder wall's order is kept: a big batch gets
+        // its own band, consecutive small batches are packed side by side (next-fit) into shared bands.
         const bands = [];
-        sections
-          .filter((sec) => sec.faces.length > SMALL_SECTION_MAX)
-          .forEach((sec) => bands.push({ big: true, sections: [sec] }));
         let cur = null;
         let curW = 0;
-        sections
-          .filter((sec) => sec.faces.length <= SMALL_SECTION_MAX)
-          .forEach((sec) => {
-            const pw = pillWidth(sec.label);
-            const blockW = Math.max(cardsWidth(sec.faces.length), pw);
-            const add = cur ? sectionGapX + blockW : blockW;
-            if (!cur || curW + add > gridW) {
-              cur = { big: false, sections: [] };
-              bands.push(cur);
-              curW = blockW;
-            } else {
-              curW += add;
-            }
-            cur.sections.push({ ...sec, pw, blockW });
-          });
+        sections.forEach((sec) => {
+          if (sec.faces.length > SMALL_SECTION_MAX) {
+            bands.push({ big: true, sections: [sec] });
+            cur = null;
+            return;
+          }
+          const pw = pillWidth(sec.label);
+          const blockW = Math.max(cardsWidth(sec.faces.length), pw);
+          const add = cur ? sectionGapX + blockW : blockW;
+          if (!cur || curW + add > gridW) {
+            cur = { big: false, sections: [] };
+            bands.push(cur);
+            curW = blockW;
+          } else {
+            curW += add;
+          }
+          cur.sections.push({ ...sec, pw, blockW });
+        });
 
         let y = headerH + 56;
         const pills = [];
@@ -2607,21 +2694,25 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, width, headerH);
 
+          const stampW = (() => {
+            ctx.font = `600 18px ${SERIF}`;
+            return Math.ceil(ctx.measureText(HDR.stamp).width) + 40;
+          })();
+          const titleMaxW = width - padX * 2 - 4;
+          const titleText = HDR.title || 'PHOTOCARD BINDER';
           ctx.fillStyle = '#E9E5E0';
-          ctx.font = `700 78px ${SERIF}`;
-          ctx.fillText('PHOTOCARD BINDER', padX, 128);
+          fitPngFont(ctx, titleText, 700, 78, 30, titleMaxW, SERIF, L.stack);
+          ctx.fillText(titleText, padX, 128);
           ctx.font = `600 26px ${L.stack}`;
-          ctx.fillText(L.nativeTitle, padX + 4, 176);
+          ctx.fillText(fitPngText(ctx, HDR.sub, titleMaxW), padX + 4, 176);
           ctx.fillStyle = 'rgba(233, 229, 224, 0.65)';
           ctx.font = `500 16px ${L.stack}`;
-          ctx.fillText(L.sub(sortedFaces.length), padX + 4, 206);
+          ctx.fillText(fitPngText(ctx, HDR.note, titleMaxW), padX + 4, 206);
 
-          const d = new Date();
-          const stamp = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
           ctx.textAlign = 'right';
           ctx.font = `600 18px ${SERIF}`;
           ctx.fillStyle = 'rgba(233, 229, 224, 0.75)';
-          ctx.fillText(stamp, width - padX, 64);
+          ctx.fillText(fitPngText(ctx, HDR.stamp, Math.max(stampW, 200)), width - padX, 64);
           ctx.textAlign = 'left';
         };
 
@@ -2917,6 +3008,22 @@
       renderSameFaceUI();
     });
     document.getElementById('fTitle').addEventListener('input', renderSameFaceUI);
+
+    Object.entries(PNG_HDR_FIELDS).forEach(([key, id]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        if (!pngHeaderText[pngLang]) pngHeaderText[pngLang] = {};
+        pngHeaderText[pngLang][key] = e.target.value;
+        savePngHeaderText();
+        clearTimeout(pngHdrTimer);
+        pngHdrTimer = setTimeout(generateBinderPng, 350);
+      });
+    });
+    document.getElementById('btnResetPngHeader').addEventListener('click', () => {
+      delete pngHeaderText[pngLang];
+      savePngHeaderText();
+      pngHdrShownLang = null; // reload the (now empty) inputs
+      generateBinderPng();
+    });
 
     document.querySelectorAll('.png-layout-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
