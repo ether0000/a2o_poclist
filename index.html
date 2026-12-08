@@ -2298,7 +2298,6 @@
         nativeTitle: '特典小卡圖鑑',
         sub: (n) => `共 ${n} 種卡面`,
         same: '同卡面',
-        others: '其他特典',
         file: '特典小卡圖鑑.png',
         stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
@@ -2308,7 +2307,6 @@
         nativeTitle: '特典小卡图鉴',
         sub: (n) => `共 ${n} 种卡面`,
         same: '同卡面',
-        others: '其他特典',
         file: '特典小卡图鉴.png',
         stack: '"Plus Jakarta Sans", "Noto Sans SC", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans SC", sans-serif',
@@ -2318,7 +2316,6 @@
         nativeTitle: 'Photocard Collection',
         sub: (n) => `${n} card faces`,
         same: 'SAME ART',
-        others: 'OTHERS',
         file: 'Photocard-Binder.png',
         stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
@@ -2328,7 +2325,6 @@
         nativeTitle: '포토카드 바인더',
         sub: (n) => `카드 ${n}종`,
         same: '동일 카드면',
-        others: '기타 특전',
         file: '포토카드-바인더.png',
         stack: '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans KR", sans-serif',
@@ -2445,7 +2441,7 @@
       const faceLinkMap = buildFaceLinkMap();
       const SERIF = '"Playfair Display", "Noto Serif TC", Georgia, serif';
       if (document.fonts && document.fonts.load) {
-        const sample = L.title + L.same + L.others;
+        const sample = L.title + L.same;
         try {
           await Promise.all([
             document.fonts.load(`700 32px ${L.stack}`, sample),
@@ -2515,60 +2511,88 @@
         sortedFaces.forEach(([name, list]) => {
           const batch = list.find((r) => r['活動／批次'])?.['活動／批次'] || '一般特典';
           if (!groupMap.has(batch)) groupMap.set(batch, []);
-          groupMap.get(batch).push({ name, list, sub: undefined });
+          groupMap.get(batch).push({ name, list });
         });
-
-        // Batches with only a few cards are merged into a single block (only when 2+ batches are small).
-        const SMALL_SECTION_MAX = 4;
-        let sections = Array.from(groupMap.entries()).map(([batch, faces]) => ({
+        const sections = Array.from(groupMap.entries()).map(([batch, faces]) => ({
           label: translatePngLabel(batch, lang),
           faces,
-          batch,
         }));
-        const small = sections.filter((sec) => sec.faces.length <= SMALL_SECTION_MAX);
-        if (small.length >= 2) {
-          const order = new Map(sortedFaces.map(([n], idx) => [n, idx]));
-          const mergedFaces = small
-            .flatMap((sec) => sec.faces.map((f) => ({ ...f, sub: translatePngLabel(sec.batch, lang) })))
-            .sort((p, q) => order.get(p.name) - order.get(q.name));
-          sections = sections.filter((sec) => sec.faces.length > SMALL_SECTION_MAX);
-          sections.push({ label: L.others, faces: mergedFaces, batch: '' });
-        }
 
         const padX = 64;
         const headerH = 236;
         const pillH = 44;
         const pillToCards = 36;
         const rowStep = cardH + 108; // card + caption area (name, sub line, same-art line)
-        const sectionGap = 56;
+        const bandGap = 56;
+        const sectionGapX = 72;
+        const SMALL_SECTION_MAX = 4; // batches with this many cards or fewer share a row
         width = padX * 2 + gridW;
+
+        // measure pill widths up front so neighbouring small sections never overlap
+        const mctx = document.createElement('canvas').getContext('2d');
+        mctx.font = `600 18px ${SERIF}`;
+        if ('letterSpacing' in mctx) mctx.letterSpacing = '3px';
+        const pillWidth = (label) => Math.max(180, Math.ceil(mctx.measureText(label.toUpperCase()).width) + 64);
+        const cardsWidth = (n) => n * cardW + (n - 1) * gapX;
+
+        // Every batch keeps its own pill. Big batches get their own band; small batches
+        // (kept in wall order) are packed side by side into shared bands.
+        const bands = [];
+        sections
+          .filter((sec) => sec.faces.length > SMALL_SECTION_MAX)
+          .forEach((sec) => bands.push({ big: true, sections: [sec] }));
+        let cur = null;
+        let curW = 0;
+        sections
+          .filter((sec) => sec.faces.length <= SMALL_SECTION_MAX)
+          .forEach((sec) => {
+            const pw = pillWidth(sec.label);
+            const blockW = Math.max(cardsWidth(sec.faces.length), pw);
+            const add = cur ? sectionGapX + blockW : blockW;
+            if (!cur || curW + add > gridW) {
+              cur = { big: false, sections: [] };
+              bands.push(cur);
+              curW = blockW;
+            } else {
+              curW += add;
+            }
+            cur.sections.push({ ...sec, pw, blockW });
+          });
+
         let y = headerH + 56;
         const pills = [];
         const dividers = [];
-        sections.forEach((sec, si) => {
-          const faces = sec.faces;
-          pills.push({ y, text: sec.label, count: faces.length });
-          y += pillH + pillToCards;
-          const n = faces.length;
-          const rows = Math.ceil(n / cols);
-          faces.forEach((f, i) => {
-            const row = Math.floor(i / cols);
-            const inRow = row === rows - 1 ? n - row * cols : cols;
-            // a section that fits on one row is centered; longer sections are left-aligned grids
-            const startX = rows === 1 ? (width - (inRow * cardW + (inRow - 1) * gapX)) / 2 : padX;
-            items.push({
-              x: startX + (i % cols) * (cardW + gapX),
-              y: y + row * rowStep,
-              name: f.name,
-              list: f.list,
-              sub: f.sub,
-              align: 'center',
+        bands.forEach((band, bi) => {
+          if (band.big) {
+            const sec = band.sections[0];
+            const n = sec.faces.length;
+            const rows = Math.ceil(n / cols);
+            pills.push({ cx: width / 2, y, text: sec.label, w: pillWidth(sec.label) });
+            const cardsY = y + pillH + pillToCards;
+            sec.faces.forEach((f, i) => {
+              const row = Math.floor(i / cols);
+              const inRow = row === rows - 1 ? n - row * cols : cols;
+              const startX = rows === 1 ? (width - cardsWidth(inRow)) / 2 : padX;
+              items.push({ x: startX + (i % cols) * (cardW + gapX), y: cardsY + row * rowStep, name: f.name, list: f.list, align: 'center' });
             });
-          });
-          y += rows * rowStep;
-          if (si < sections.length - 1) {
-            dividers.push(y - 20 + sectionGap / 2 - 8);
-            y += sectionGap;
+            y = cardsY + rows * rowStep;
+          } else {
+            const total = band.sections.reduce((sum, sec) => sum + sec.blockW, 0) + sectionGapX * (band.sections.length - 1);
+            let sx = (width - total) / 2;
+            const cardsY = y + pillH + pillToCards;
+            band.sections.forEach((sec) => {
+              pills.push({ cx: sx + sec.blockW / 2, y, text: sec.label, w: sec.pw });
+              const startX = sx + (sec.blockW - cardsWidth(sec.faces.length)) / 2;
+              sec.faces.forEach((f, i) => {
+                items.push({ x: startX + i * (cardW + gapX), y: cardsY, name: f.name, list: f.list, align: 'center' });
+              });
+              sx += sec.blockW + sectionGapX;
+            });
+            y = cardsY + rowStep;
+          }
+          if (bi < bands.length - 1) {
+            dividers.push(y - 20 + bandGap / 2 - 8);
+            y += bandGap;
           }
         });
         height = y + 24;
@@ -2605,15 +2629,12 @@
           pills.forEach((p) => {
             ctx.font = `600 18px ${SERIF}`;
             if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-            const label = p.text.toUpperCase();
-            const w = Math.max(180, Math.ceil(ctx.measureText(label).width) + 64);
-            const px = (width - w) / 2;
-            roundRectPath(px, p.y, w, pillH, pillH / 2);
+            roundRectPath(p.cx - p.w / 2, p.y, p.w, pillH, pillH / 2);
             ctx.fillStyle = '#3B3330';
             ctx.fill();
             ctx.fillStyle = '#E9E5E0';
             ctx.textAlign = 'center';
-            ctx.fillText(label, width / 2, p.y + pillH / 2 + 6);
+            ctx.fillText(p.text.toUpperCase(), p.cx, p.y + pillH / 2 + 6);
             ctx.textAlign = 'left';
             if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
           });
