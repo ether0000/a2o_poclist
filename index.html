@@ -2296,8 +2296,9 @@
       'zh-TW': {
         title: '特典小卡圖鑑 · Photocard Binder',
         nativeTitle: '特典小卡圖鑑',
-        sub: (n) => `共 ${n} 種卡面 · 灰階標示為求收項目`,
-        want: '求收',
+        sub: (n) => `共 ${n} 種卡面`,
+        same: '同卡面',
+        others: '其他特典',
         file: '特典小卡圖鑑.png',
         stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
@@ -2305,8 +2306,9 @@
       'zh-CN': {
         title: '特典小卡图鉴 · Photocard Binder',
         nativeTitle: '特典小卡图鉴',
-        sub: (n) => `共 ${n} 种卡面 · 灰阶标示为求收项目`,
-        want: '求收',
+        sub: (n) => `共 ${n} 种卡面`,
+        same: '同卡面',
+        others: '其他特典',
         file: '特典小卡图鉴.png',
         stack: '"Plus Jakarta Sans", "Noto Sans SC", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans SC", sans-serif',
@@ -2314,8 +2316,9 @@
       en: {
         title: 'Photocard Binder',
         nativeTitle: 'Photocard Collection',
-        sub: (n) => `${n} card faces · Grayscale = still wanted`,
-        want: 'WANT',
+        sub: (n) => `${n} card faces`,
+        same: 'SAME ART',
+        others: 'OTHERS',
         file: 'Photocard-Binder.png',
         stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
@@ -2323,8 +2326,9 @@
       ko: {
         title: '포토카드 바인더',
         nativeTitle: '포토카드 바인더',
-        sub: (n) => `카드 ${n}종 · 흑백 표시는 구하는 카드`,
-        want: '구함',
+        sub: (n) => `카드 ${n}종`,
+        same: '동일 카드면',
+        others: '기타 특전',
         file: '포토카드-바인더.png',
         stack: '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans TC", sans-serif',
         mono: '"JetBrains Mono", "Noto Sans KR", sans-serif',
@@ -2438,9 +2442,10 @@
       if (modalOpen) previewImg.style.opacity = '0.45';
       else showToast('正在繪製高解析度圖鑑長圖...');
 
+      const faceLinkMap = buildFaceLinkMap();
       const SERIF = '"Playfair Display", "Noto Serif TC", Georgia, serif';
       if (document.fonts && document.fonts.load) {
-        const sample = L.title + L.want;
+        const sample = L.title + L.same + L.others;
         try {
           await Promise.all([
             document.fonts.load(`700 32px ${L.stack}`, sample),
@@ -2510,26 +2515,43 @@
         sortedFaces.forEach(([name, list]) => {
           const batch = list.find((r) => r['活動／批次'])?.['活動／批次'] || '一般特典';
           if (!groupMap.has(batch)) groupMap.set(batch, []);
-          groupMap.get(batch).push([name, list]);
+          groupMap.get(batch).push({ name, list, sub: undefined });
         });
-        const sections = Array.from(groupMap.entries());
+
+        // Batches with only a few cards are merged into a single block (only when 2+ batches are small).
+        const SMALL_SECTION_MAX = 2;
+        let sections = Array.from(groupMap.entries()).map(([batch, faces]) => ({
+          label: translatePngLabel(batch, lang),
+          faces,
+          batch,
+        }));
+        const small = sections.filter((sec) => sec.faces.length <= SMALL_SECTION_MAX);
+        if (small.length >= 2) {
+          const order = new Map(sortedFaces.map(([n], idx) => [n, idx]));
+          const mergedFaces = small
+            .flatMap((sec) => sec.faces.map((f) => ({ ...f, sub: translatePngLabel(sec.batch, lang) })))
+            .sort((p, q) => order.get(p.name) - order.get(q.name));
+          sections = sections.filter((sec) => sec.faces.length > SMALL_SECTION_MAX);
+          sections.push({ label: L.others, faces: mergedFaces, batch: '' });
+        }
 
         const padX = 64;
         const headerH = 236;
         const pillH = 44;
         const pillToCards = 36;
-        const rowStep = cardH + 92; // card + caption area
+        const rowStep = cardH + 108; // card + caption area (name, sub line, same-art line)
         const sectionGap = 56;
         width = padX * 2 + gridW;
         let y = headerH + 56;
         const pills = [];
         const dividers = [];
-        sections.forEach(([batch, faces], si) => {
-          pills.push({ y, text: translatePngLabel(batch, lang), count: faces.length });
+        sections.forEach((sec, si) => {
+          const faces = sec.faces;
+          pills.push({ y, text: sec.label, count: faces.length });
           y += pillH + pillToCards;
           const n = faces.length;
           const rows = Math.ceil(n / cols);
-          faces.forEach(([name, list], i) => {
+          faces.forEach((f, i) => {
             const row = Math.floor(i / cols);
             const inRow = row === rows - 1 ? n - row * cols : cols;
             // a section that fits on one row is centered; longer sections are left-aligned grids
@@ -2537,7 +2559,10 @@
             items.push({
               x: startX + (i % cols) * (cardW + gapX),
               y: y + row * rowStep,
-              name, list, align: 'center',
+              name: f.name,
+              list: f.list,
+              sub: f.sub,
+              align: 'center',
             });
           });
           y += rows * rowStep;
@@ -2640,25 +2665,23 @@
         const { x, y, name, list } = it;
         const img = images[idx];
         const label = translatePngLabel(name, lang);
-        const unpurchased = list.every((r) => r['付款狀態'] === '未購入');
+        const links = Array.from(faceLinkMap.get(name) || []).map((n) => translatePngLabel(n, lang));
 
         ctx.save();
         roundRectPath(x, y, cardW, cardH, 16);
         ctx.clip();
         if (img) {
-          if (unpurchased) ctx.filter = 'grayscale(100%) opacity(65%)';
           const ratio = Math.max(cardW / img.width, cardH / img.height);
           const dw = img.width * ratio;
           const dh = img.height * ratio;
           ctx.drawImage(img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
-          ctx.filter = 'none';
         } else {
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(x, y, cardW, cardH);
-          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.06)' : 'rgba(95, 122, 97, 0.12)';
+          ctx.fillStyle = 'rgba(95, 122, 97, 0.12)';
           ctx.fillRect(x, y, cardW, cardH);
           ctx.textAlign = 'center';
-          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.60)' : '#5F7A61';
+          ctx.fillStyle = '#5F7A61';
           ctx.font = `600 15px ${L.mono}`;
           ctx.fillText(fitPngText(ctx, translatePngLabel(list[0]['通路'] || '', lang), cardW - 24), x + cardW / 2, y + cardH / 2 - 10);
           ctx.fillStyle = '#292524';
@@ -2666,15 +2689,15 @@
           ctx.fillText(fitPngText(ctx, label, cardW - 24), x + cardW / 2, y + cardH / 2 + 16);
           ctx.textAlign = 'left';
         }
-        if (unpurchased) {
-          ctx.font = `600 12px ${L.stack}`;
-          const badgeW = Math.max(52, Math.ceil(ctx.measureText(L.want).width) + 24);
-          roundRectPath(x + 12, y + cardH - 36, badgeW, 24, 6);
-          ctx.fillStyle = '#292524';
+        if (links.length) {
+          ctx.font = `700 12px ${L.stack}`;
+          const badgeW = Math.ceil(ctx.measureText(L.same).width) + 20;
+          roundRectPath(x + 10, y + 10, badgeW, 24, 6);
+          ctx.fillStyle = '#E3EAE3';
           ctx.fill();
-          ctx.fillStyle = '#FAF9F6';
+          ctx.fillStyle = '#3F5A41';
           ctx.textAlign = 'center';
-          ctx.fillText(L.want, x + 12 + badgeW / 2, y + cardH - 20);
+          ctx.fillText(L.same, x + 10 + badgeW / 2, y + 26);
           ctx.textAlign = 'left';
         }
         ctx.restore();
@@ -2691,16 +2714,28 @@
           ctx.font = `600 15px ${L.stack}`;
           const lines = wrapPngText(ctx, label, cardW + gapX - 8, 2);
           lines.forEach((ln, li) => ctx.fillText(ln, x + cardW / 2, y + cardH + 26 + li * 20));
-          const ch = translatePngLabel(list[0]['通路'] || '', lang);
-          if (ch && !label.toLowerCase().includes(ch.toLowerCase())) {
+          const subText = it.sub !== undefined ? it.sub : translatePngLabel(list[0]['通路'] || '', lang);
+          let capY = y + cardH + 26 + lines.length * 20;
+          if (subText && !label.toLowerCase().includes(subText.toLowerCase())) {
             ctx.fillStyle = 'rgba(41, 37, 36, 0.60)';
             ctx.font = `500 13px ${L.stack}`;
-            ctx.fillText(fitPngText(ctx, `(${ch})`, cardW + gapX - 8), x + cardW / 2, y + cardH + 26 + lines.length * 20);
+            ctx.fillText(fitPngText(ctx, `(${subText})`, cardW + gapX - 8), x + cardW / 2, capY);
+            capY += 18;
+          }
+          if (links.length) {
+            ctx.fillStyle = '#5F7A61';
+            ctx.font = `700 12px ${L.stack}`;
+            ctx.fillText(fitPngText(ctx, `＝ ${links.join('、')}`, cardW + gapX - 8), x + cardW / 2, capY);
           }
           ctx.textAlign = 'left';
         } else {
           ctx.font = `600 14px ${L.stack}`;
           ctx.fillText(fitPngText(ctx, label, cardW - 2), x + 2, y + cardH + 24);
+          if (links.length) {
+            ctx.fillStyle = '#5F7A61';
+            ctx.font = `700 12px ${L.stack}`;
+            ctx.fillText(fitPngText(ctx, `＝ ${links.join('、')}`, cardW - 2), x + 2, y + cardH + 42);
+          }
         }
       });
 
