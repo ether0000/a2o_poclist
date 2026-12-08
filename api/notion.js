@@ -8,7 +8,7 @@
  * 支援的操作：
  * - GET    /api/notion            讀取整個 Notion 資料庫（自動處理分頁）
  * - POST   /api/notion            新增一筆跟團紀錄
- * - PATCH  /api/notion            更新單筆紀錄（支援同卡面圖片同步）或批次更新物流／付款狀態
+ * - PATCH  /api/notion            更新單筆紀錄（支援同卡面圖片／發售時間／相同卡面備註同步）或批次更新物流／付款狀態
  * - DELETE /api/notion?id=PAGE_ID 封存（刪除）指定紀錄
  *
  * 需於 Vercel 專案設定的環境變數：
@@ -116,6 +116,7 @@ function parseNotionPage(page) {
     '同批次團序': readPropAsString(p['同批次團序']) || '單團',
     '活動／批次': readPropAsString(p['活動／批次']) || '一般特典',
     '發售時間': readPropAsString(p['發售時間']),
+    '相同卡面備註': readPropAsString(p['相同卡面備註']),
     '截止日期': readPropAsString(p['截止日期']),
     '成員': readPropAsString(p['成員']),
     '小卡張數': qty === '' ? 0 : qty,
@@ -128,7 +129,7 @@ function parseNotionPage(page) {
     '二補金額(CNY)': readPropAsNumber(p['二補金額(CNY)']),
     '已收回金額': readPropAsNumber(p['已收回金額']),
     '付款狀態': readPropAsString(p['付款狀態']) || '已付本體(待二補)',
-    '物流狀態': readPropAsString(p['物流狀態']) || '未出貨',
+    '物流狀態': readPropAsString(p['物流狀態']) || '待出貨(韓/陸)',
     '小卡圖片 URL': readPropAsString(p['小卡圖片 URL']),
     '圖片狀態': readPropAsString(p['圖片狀態']) || '未出圖',
     '歸屬狀態': readPropAsString(p['歸屬狀態']) || '自留',
@@ -266,7 +267,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ records });
     }
 
-    // 2. 新增單筆紀錄（自動偵測資料庫欄位型別，並支援同卡面圖片同步）
+    // 2. 新增單筆紀錄（自動偵測資料庫欄位型別，並支援同卡面圖片／發售時間／相同卡面備註同步）
     if (req.method === 'POST') {
       const { record, syncSiblingIds = [] } = body;
       if (!record || !record['訂單名稱']) {
@@ -288,6 +289,7 @@ export default async function handler(req, res) {
             '小卡圖片 URL': record['小卡圖片 URL'] || '',
             '圖片狀態': record['圖片狀態'] || '未出圖',
             '發售時間': record['發售時間'] || '',
+            '相同卡面備註': record['相同卡面備註'] || '',
           },
           schemaProperties
         );
@@ -360,6 +362,7 @@ export default async function handler(req, res) {
             '小卡圖片 URL': record['小卡圖片 URL'] || '',
             '圖片狀態': record['圖片狀態'] || '未出圖',
             '發售時間': record['發售時間'] || '',
+            '相同卡面備註': record['相同卡面備註'] || '',
           },
           schemaProperties
         );
