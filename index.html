@@ -2519,7 +2519,7 @@
         });
 
         // Batches with only a few cards are merged into a single block (only when 2+ batches are small).
-        const SMALL_SECTION_MAX = 2;
+        const SMALL_SECTION_MAX = 4;
         let sections = Array.from(groupMap.entries()).map(([batch, faces]) => ({
           label: translatePngLabel(batch, lang),
           faces,
