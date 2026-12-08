@@ -8,7 +8,7 @@
   <link rel="dns-prefetch" href="https://res.cloudinary.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;600;700&family=Noto+Sans+KR:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -495,6 +495,10 @@
             <label class="block text-[11px] font-medium text-ink-secondary mb-1">訂單名稱（圖鑑卡面標題）*</label>
             <input id="fTitle" type="text" placeholder="例如：MP 簽售、JU（選好通路與活動可自動帶入）" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
           </div>
+          <div class="col-span-2">
+            <label class="block text-[11px] font-medium text-ink-secondary mb-1">相同卡面備註（不同活動但卡面相同時註記，同卡面共用）</label>
+            <input id="fSameFaceNote" type="text" placeholder="例如：與「MS 簽售」卡面相同" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent" />
+          </div>
           <div>
             <label class="block text-[11px] font-medium text-ink-secondary mb-1">通路 *</label>
             <select id="fChannelSelect" class="w-full px-3 py-2 rounded-lg bg-canvas border border-hairline text-xs text-ink-primary focus:outline-none focus:border-accent"></select>
@@ -671,16 +675,16 @@
 
   <!-- PNG Preview Modal -->
   <div id="pngModal" class="hidden fixed inset-0 z-50 bg-ink-primary/35 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface rounded-3xl border border-hairline shadow-apple-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+    <div class="bg-surface rounded-3xl border border-hairline shadow-quiet-lg max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-hairline flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 class="text-sm font-semibold text-ink-primary">圖鑑長圖預覽</h3>
-          <p class="text-[11px] text-ink-secondary mt-0.5">每排 8 張自動補滿區塊，可切換語言後下載</p>
+          <p class="text-[11px] text-ink-secondary mt-0.5">每排 8 張，依圖鑑牆的活動批序排列，可切換語言後下載</p>
         </div>
         <div class="flex items-center gap-2">
           <!-- Export Language Switcher -->
           <div id="pngLangSwitcher" class="inline-flex p-0.5 rounded-xl bg-soft-gray border border-hairline">
-            <button type="button" data-lang="zh-TW" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all bg-surface text-ink-primary shadow-apple-sm">繁體中文</button>
+            <button type="button" data-lang="zh-TW" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all bg-surface text-ink-primary shadow-quiet-sm">繁體中文</button>
             <button type="button" data-lang="zh-CN" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">简体中文</button>
             <button type="button" data-lang="en" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">English</button>
             <button type="button" data-lang="ko" class="png-lang-btn px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all text-ink-secondary hover:text-ink-primary">한국어</button>
@@ -689,7 +693,7 @@
         </div>
       </div>
       <div class="flex-1 overflow-auto p-4 bg-canvas flex justify-center">
-        <img id="pngPreviewImg" src="" alt="圖鑑長圖預覽" class="max-w-full h-auto rounded-2xl shadow-apple-md border border-hairline" />
+        <img id="pngPreviewImg" src="" alt="圖鑑長圖預覽" class="max-w-full h-auto rounded-2xl shadow-quiet-md border border-hairline" />
       </div>
       <div class="px-5 py-3.5 border-t border-hairline flex justify-end gap-2">
         <button id="btnClosePngModal2" type="button" class="px-4 py-2 rounded-xl bg-soft-gray text-xs font-medium text-ink-primary">關閉</button>
@@ -831,6 +835,8 @@
     let draftImageStatus = '未出圖';
     let draftSelectedMembers = ['SEEONE'];
     let toastTimer = null;
+    let pngLang = 'zh-TW';
+    let pngRenderToken = 0;
     const cropState = {
       img: null,
       trimmedCanvas: null,
@@ -1011,6 +1017,7 @@
         '同批次團序': String(raw['同批次團序'] || '單團').trim(),
         '活動／批次': String(raw['活動／批次'] || '一般特典').trim(),
         '發售時間': String(raw['發售時間'] || '').trim(),
+        '相同卡面備註': String(raw['相同卡面備註'] || '').trim(),
         '截止日期': String(raw['截止日期'] || '').trim(),
         '成員': String(raw['成員'] || '').trim(),
         '小卡張數': toNum(raw['小卡張數']),
@@ -1322,6 +1329,7 @@
             r['配置類型'],
             r['版本／品項明細'],
             r['備註'],
+            r['相同卡面備註'],
           ]
             .join(' ')
             .toLowerCase();
@@ -1413,6 +1421,7 @@
         const hasPending = groupList.some(isPendingOrder);
         const channel = groupList[0]['通路'] || '';
         const sellersText = groupList.map((g) => g['購買途徑'] || '待補團主').join('、');
+        const sameFaceNote = groupList.find((g) => g['相同卡面備註'])?.['相同卡面備註'] || '';
 
         let statusTag = '';
         if (allUnpurchased) {
@@ -1457,6 +1466,7 @@
                 <span class="truncate">${escapeHtml(sellersText)}</span>
                 <span class="shrink-0 font-mono text-[10px] text-ink-primary/50">${escapeHtml(releaseDate ? releaseDate.slice(5) : catInfo.label)}</span>
               </div>
+              ${sameFaceNote ? `<div class="flex items-center gap-1 text-[10px] text-blue-ink" title="${escapeHtml(sameFaceNote)}"><span class="shrink-0 px-1 rounded bg-blue-tint font-semibold">同卡面</span><span class="truncate text-ink-secondary">${escapeHtml(sameFaceNote)}</span></div>` : ''}
             </div>
           </article>
         `;
@@ -1835,6 +1845,8 @@
         populateFormSelectOptions(r['通路'] || '', r['活動／批次'] || '一般特典', r['成員'] || 'SEEONE');
         document.getElementById('fTitle').value = r['訂單名稱'] || '';
         document.getElementById('fReleaseDate').value = r['發售時間'] || '';
+        document.getElementById('fSameFaceNote').value =
+          r['相同卡面備註'] || records.find((x) => x['訂單名稱'] === r['訂單名稱'] && x['相同卡面備註'])?.['相同卡面備註'] || '';
         document.getElementById('fGroupOrder').value = r['同批次團序'] || '單團';
         document.getElementById('fSeller').value = r['購買途徑'] || '';
         document.getElementById('fMembers').value = r['成員'] || 'SEEONE';
@@ -1862,6 +1874,7 @@
         );
         document.getElementById('fTitle').value = templateBase ? templateBase['訂單名稱'] : '';
         document.getElementById('fReleaseDate').value = templateBase ? templateBase['發售時間'] || '' : '';
+        document.getElementById('fSameFaceNote').value = templateBase ? templateBase['相同卡面備註'] || '' : '';
         document.getElementById('fGroupOrder').value = templateBase ? `團${Math.min(nextGroupNum, 5)}` : '單團';
         document.getElementById('fSeller').value = '';
         document.getElementById('fMembers').value = templateBase ? templateBase['成員'] : 'SEEONE';
@@ -1904,6 +1917,7 @@
         '通路': channel,
         '活動／批次': batch,
         '發售時間': document.getElementById('fReleaseDate').value.trim(),
+        '相同卡面備註': document.getElementById('fSameFaceNote').value.trim(),
         '截止日期': document.getElementById('fDeadline').value.trim(),
         '同批次團序': document.getElementById('fGroupOrder').value,
         '購買途徑': document.getElementById('fSeller').value.trim(),
@@ -1978,6 +1992,7 @@
             r['小卡圖片 URL'] = payload['小卡圖片 URL'];
             r['圖片狀態'] = payload['圖片狀態'];
             if (payload['發售時間']) r['發售時間'] = payload['發售時間'];
+            r['相同卡面備註'] = payload['相同卡面備註'];
           }
         });
 
@@ -2154,7 +2169,7 @@
     // =========================================================================
     function exportCsv() {
       const headers = [
-        '訂單名稱', '通路', '同批次團序', '活動／批次', '發售時間', '截止日期', '成員', '小卡張數',
+        '訂單名稱', '通路', '同批次團序', '活動／批次', '發售時間', '相同卡面備註', '截止日期', '成員', '小卡張數',
         '配置類型', '版本／品項明細', '購買途徑', '本體價格', '本體價格(CNY)',
         '二補金額', '二補金額(CNY)', '已收回金額', '付款狀態', '物流狀態',
         '小卡圖片 URL', '圖片狀態', '歸屬狀態', '快速連結', '備註',
@@ -2178,7 +2193,100 @@
       showToast('已匯出最新 CSV 檔案');
     }
 
+    // --- PNG export: language packs -------------------------------------------------
+    const PNG_LANGS = {
+      'zh-TW': {
+        title: '特典小卡圖鑑 · Photocard Binder',
+        sub: (n) => `共 ${n} 種卡面 · 灰階標示為求收項目`,
+        want: '求收',
+        file: '特典小卡圖鑑.png',
+        stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
+        mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
+      },
+      'zh-CN': {
+        title: '特典小卡图鉴 · Photocard Binder',
+        sub: (n) => `共 ${n} 种卡面 · 灰阶标示为求收项目`,
+        want: '求收',
+        file: '特典小卡图鉴.png',
+        stack: '"Plus Jakarta Sans", "Noto Sans SC", "Noto Sans TC", sans-serif',
+        mono: '"JetBrains Mono", "Noto Sans SC", sans-serif',
+      },
+      en: {
+        title: 'Photocard Binder',
+        sub: (n) => `${n} card faces · Grayscale = still wanted`,
+        want: 'WANT',
+        file: 'Photocard-Binder.png',
+        stack: '"Plus Jakarta Sans", "Noto Sans TC", sans-serif',
+        mono: '"JetBrains Mono", "Noto Sans TC", sans-serif',
+      },
+      ko: {
+        title: '포토카드 바인더',
+        sub: (n) => `카드 ${n}종 · 흑백 표시는 구하는 카드`,
+        want: '구함',
+        file: '포토카드-바인더.png',
+        stack: '"Plus Jakarta Sans", "Noto Sans KR", "Noto Sans TC", sans-serif',
+        mono: '"JetBrains Mono", "Noto Sans KR", sans-serif',
+      },
+    };
+
+    // Known terms in card names / channels, longest first so "幸運卡" wins over "卡".
+    const PNG_TERMS = [
+      ['專輯卡', { 'zh-CN': '专辑卡', en: 'Album Card', ko: '앨범 카드' }],
+      ['打歌卡', { 'zh-CN': '打歌卡', en: 'Music Show Card', ko: '음악방송 카드' }],
+      ['幸運卡', { 'zh-CN': '幸运卡', en: 'Lucky Card', ko: '럭키카드' }],
+      ['一般特典', { 'zh-CN': '一般特典', en: 'Standard Benefit', ko: '일반 특전' }],
+      ['中文卡背', { 'zh-CN': '中文卡背', en: 'Chinese Back', ko: '중문 카드 뒷면' }],
+      ['簽售', { 'zh-CN': '签售', en: 'Fansign', ko: '팬싸인회' }],
+      ['大屏', { 'zh-CN': '大屏', en: 'Big Screen', ko: '대형 스크린' }],
+      ['應援', { 'zh-CN': '应援', en: 'Support', ko: '응원' }],
+      ['京東', { 'zh-CN': '京东', en: 'JD.com', ko: '징둥' }],
+    ];
+    const TC_TO_SC = {
+      '專': '专', '輯': '辑', '應': '应', '團': '团', '購': '购', '價': '价', '貨': '货', '線': '线',
+      '運': '运', '國': '国', '圖': '图', '鑑': '鉴', '預': '预', '備': '备', '隨': '随', '機': '机',
+      '場': '场', '號': '号', '點': '点', '現': '现', '選': '选', '時': '时', '間': '间', '實': '实',
+      '體': '体', '雙': '双', '對': '对', '際': '际', '網': '网', '開': '开', '關': '关', '賣': '卖',
+      '錄': '录', '見': '见', '區': '区', '學': '学', '華': '华', '舊': '旧', '裡': '里', '麼': '么',
+    };
+
+    function translatePngLabel(text, lang) {
+      let out = String(text || '');
+      if (lang === 'zh-TW' || !out) return out;
+      out = out.replace(/([A-Za-z0-9])版/g, (m, v) =>
+        lang === 'en' ? `Ver. ${v}` : lang === 'ko' ? `${v} 버전` : `${v}版`
+      );
+      const pad = lang === 'en' || lang === 'ko';
+      PNG_TERMS.forEach(([tc, map]) => {
+        if (out.includes(tc)) out = out.split(tc).join(pad ? ` ${map[lang]} ` : map[lang]);
+      });
+      if (lang === 'zh-CN') out = out.replace(/[\u4e00-\u9fff]/g, (ch) => TC_TO_SC[ch] || ch);
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
+    function fitPngText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    }
+
+    function syncPngLangButtons() {
+      document.querySelectorAll('.png-lang-btn').forEach((b) => {
+        const active = b.getAttribute('data-lang') === pngLang;
+        b.classList.toggle('bg-surface', active);
+        b.classList.toggle('text-ink-primary', active);
+        b.classList.toggle('shadow-quiet-sm', active);
+        b.classList.toggle('text-ink-secondary', !active);
+        b.classList.toggle('hover:text-ink-primary', !active);
+      });
+    }
+
     async function generateBinderPng() {
+      const lang = PNG_LANGS[pngLang] ? pngLang : 'zh-TW';
+      const L = PNG_LANGS[lang];
+      const token = ++pngRenderToken;
+      syncPngLangButtons();
+
       const filtered = getFilteredRecords();
       const faceMap = new Map();
       filtered.forEach((r) => {
@@ -2192,9 +2300,27 @@
         return;
       }
 
-      showToast('正在繪製高解析度圖鑑長圖...');
+      const modalOpen = !document.getElementById('pngModal').classList.contains('hidden');
+      const previewImg = document.getElementById('pngPreviewImg');
+      if (modalOpen) previewImg.style.opacity = '0.45';
+      else showToast('正在繪製高解析度圖鑑長圖...');
 
-      const cols = 5;
+      // Make sure the web fonts needed for this language are ready before drawing on canvas.
+      if (document.fonts && document.fonts.load) {
+        const sample = L.title + L.want;
+        try {
+          await Promise.all([
+            document.fonts.load(`700 32px ${L.stack}`, sample),
+            document.fonts.load(`600 14px ${L.stack}`, sample),
+            document.fonts.load(`500 16px ${L.stack}`, sample),
+            document.fonts.load(`600 15px ${L.mono}`, 'ABC'),
+          ]);
+        } catch (e) {
+          /* fall back to system fonts */
+        }
+      }
+
+      const cols = 8;
       const cardW = 190;
       const cardH = Math.round(cardW * (85 / 55));
       const gapX = 24;
@@ -2209,17 +2335,15 @@
       canvas.height = headerH + rows * cardH + (rows - 1) * gapY + padBottom;
       const ctx = canvas.getContext('2d');
 
-      // Strict 3-color background (#FAF9F6)
       ctx.fillStyle = '#FAF9F6';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Clean Editorial Header
       ctx.fillStyle = '#292524';
-      ctx.font = '700 32px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-      ctx.fillText('特典小卡圖鑑 · Photocard Binder', padX, 56);
+      ctx.font = `700 32px ${L.stack}`;
+      ctx.fillText(L.title, padX, 56);
       ctx.fillStyle = 'rgba(41, 37, 36, 0.60)';
-      ctx.font = '500 16px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-      ctx.fillText(`共 ${sortedFaces.length} 種卡面 · 灰階標示為求收項目`, padX, 86);
+      ctx.font = `500 16px ${L.stack}`;
+      ctx.fillText(L.sub(sortedFaces.length), padX, 86);
 
       const roundRectPath = (x, y, w, h, r) => {
         ctx.beginPath();
@@ -2241,8 +2365,28 @@
           img.src = url;
         });
 
+      // Cards flow in the binder wall's order, 8 per row, so a batch's short last row
+      // is topped up by the next batch's cards. Only the very last row can run short;
+      // its empty slots are drawn as dashed placeholders.
+      const totalSlots = rows * cols;
+      for (let i = sortedFaces.length; i < totalSlots; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const x = padX + col * (cardW + gapX);
+        const y = headerH + row * (cardH + gapY);
+        roundRectPath(x, y, cardW, cardH, 16);
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = 'rgba(41, 37, 36, 0.18)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       for (let i = 0; i < sortedFaces.length; i++) {
+        if (token !== pngRenderToken) return; // a newer render (e.g. language switch) took over
         const [name, list] = sortedFaces[i];
+        const label = translatePngLabel(name, lang);
         const col = i % cols;
         const row = Math.floor(i / cols);
         const x = padX + col * (cardW + gapX);
@@ -2264,49 +2408,51 @@
           ctx.drawImage(img, x + (cardW - dw) / 2, y + (cardH - dh) / 2, dw, dh);
           ctx.filter = 'none';
         } else {
-          // Strict 3-color flat placeholder (zero gradients, no bottom bar)
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(x, y, cardW, cardH);
           ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.06)' : 'rgba(95, 122, 97, 0.12)';
           ctx.fillRect(x, y, cardW, cardH);
 
-          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.60)' : '#5F7A61';
-          ctx.font = '600 15px "JetBrains Mono", "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(list[0]['通路'] || '', x + cardW / 2, y + cardH / 2 - 10);
+          ctx.fillStyle = unpurchased ? 'rgba(41, 37, 36, 0.60)' : '#5F7A61';
+          ctx.font = `600 15px ${L.mono}`;
+          ctx.fillText(fitPngText(ctx, translatePngLabel(list[0]['通路'] || '', lang), cardW - 24), x + cardW / 2, y + cardH / 2 - 10);
           ctx.fillStyle = '#292524';
-          ctx.font = '600 14px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-          ctx.fillText(name.slice(0, 12), x + cardW / 2, y + cardH / 2 + 16);
+          ctx.font = `600 14px ${L.stack}`;
+          ctx.fillText(fitPngText(ctx, label, cardW - 24), x + cardW / 2, y + cardH / 2 + 16);
           ctx.textAlign = 'left';
         }
 
         if (unpurchased) {
-          roundRectPath(x + 12, y + cardH - 36, 52, 24, 6);
+          ctx.font = `600 12px ${L.stack}`;
+          const badgeW = Math.max(52, Math.ceil(ctx.measureText(L.want).width) + 24);
+          roundRectPath(x + 12, y + cardH - 36, badgeW, 24, 6);
           ctx.fillStyle = '#292524';
           ctx.fill();
           ctx.fillStyle = '#FAF9F6';
-          ctx.font = '600 12px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('求收', x + 38, y + cardH - 20);
+          ctx.fillText(L.want, x + 12 + badgeW / 2, y + cardH - 20);
           ctx.textAlign = 'left';
         }
         ctx.restore();
 
-        // Crisp 10% ink hairline border
         roundRectPath(x, y, cardW, cardH, 16);
         ctx.strokeStyle = 'rgba(41, 37, 36, 0.10)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // Title below
         ctx.fillStyle = '#292524';
-        ctx.font = '600 14px "Plus Jakarta Sans", "Noto Sans TC", sans-serif';
-        ctx.fillText(name.slice(0, 13), x + 2, y + cardH + 24);
+        ctx.font = `600 14px ${L.stack}`;
+        ctx.fillText(fitPngText(ctx, label, cardW - 2), x + 2, y + cardH + 24);
       }
 
+      if (token !== pngRenderToken) return;
       const dataUrl = canvas.toDataURL('image/png');
-      document.getElementById('pngPreviewImg').src = dataUrl;
-      document.getElementById('btnDownloadPng').href = dataUrl;
+      previewImg.src = dataUrl;
+      previewImg.style.opacity = '';
+      const dl = document.getElementById('btnDownloadPng');
+      dl.href = dataUrl;
+      dl.setAttribute('download', L.file);
       document.getElementById('pngModal').classList.remove('hidden');
     }
 
@@ -2444,6 +2590,15 @@
     document.getElementById('btnMobileCsv').addEventListener('click', exportCsv);
     document.getElementById('btnAddNew').addEventListener('click', () => openDrawer(null, null));
 
+    document.querySelectorAll('.png-lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('data-lang');
+        if (!next || next === pngLang) return;
+        pngLang = next;
+        syncPngLangButtons();
+        generateBinderPng();
+      });
+    });
     document.getElementById('btnClosePngModal').addEventListener('click', () => {
       document.getElementById('pngModal').classList.add('hidden');
     });
